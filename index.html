@@ -1,0 +1,465 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8" />
+<title>Copilot</title>
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; font-family: system-ui, sans-serif; }
+  body {
+    background: rgba(255, 255, 255, 0.97);
+    color: #111317;
+    border: 1px solid rgba(0,0,0,0.18);
+    border-radius: 12px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+  }
+  #bar {
+    -webkit-app-region: drag;
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    padding: 8px 10px;
+    background: #f1f3f6;
+    border-bottom: 1px solid rgba(0,0,0,0.12);
+    font-size: 13px;
+  }
+  #bar .btn, #bar label, #bar input { -webkit-app-region: no-drag; }
+  .btn { background: #e3e6ea; border: none; color: #111; padding: 6px 12px; border-radius: 6px; cursor: pointer; font-size: 13px; }
+  .btn:hover { background: #d3d7dd; }
+  .btn.primary { background: #2563eb; color: #fff; }
+  #bar .spacer { flex: 1; }
+  label { font-size: 12px; opacity: .9; display: inline-flex; align-items: center; gap: 4px; }
+  #status { font-size: 12px; opacity: .65; padding: 4px 12px; }
+  #cols { flex: 1; display: flex; min-height: 0; }
+  #left { width: 42%; border-right: 1px solid rgba(0,0,0,0.12); overflow: auto; }
+  #right { flex: 1; overflow: auto; padding: 12px 14px; }
+  .colhead { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; opacity: .55; padding: 8px 12px 4px; position: sticky; top: 0; background: #ffffff; font-weight: 600; }
+  .qitem { padding: 9px 12px; font-size: 14px; cursor: pointer; border-bottom: 1px solid rgba(0,0,0,0.08); line-height: 1.4; }
+  .qitem:hover { background: rgba(0,0,0,0.05); }
+  .qitem.active { background: rgba(37,99,235,0.14); }
+  .a { font-size: 16px; line-height: 1.6; white-space: pre-wrap; color: #111317; }
+  .a code { background: rgba(0,0,0,0.08); border-radius: 4px; padding: 1px 4px; font-size: 14px; }
+  .a pre { background: #f3f4f6; border: 1px solid rgba(0,0,0,0.1); border-radius: 6px; padding: 10px; overflow:auto; white-space: pre; font-size: 14px; }
+  #transcript { font-size: 12px; opacity: .6; padding: 4px 12px; max-height: 60px; overflow:auto; border-top: 1px solid rgba(0,0,0,0.1); }
+  .remote { color: #1d4ed8; } .me { color: #15803d; } .partial { opacity: .55; }
+  .hint { padding: 12px; font-size: 13px; opacity: .55; }
+  #inputbar { display:flex; gap:6px; padding:8px 10px; border-top:1px solid rgba(0,0,0,0.1); }
+  #typed { flex:1; -webkit-app-region:no-drag; background:#fff; border:1px solid rgba(0,0,0,0.2); color:#111; padding:9px 11px; border-radius:7px; font-size:14px; }
+  .s-in, .s-ta { background:#fff; border:1px solid rgba(0,0,0,0.2); color:#111; border-radius:7px; padding:9px 11px; font-size:14px; width:100%; }
+  .s-ta { height:60px; resize:vertical; font-family:inherit; }
+  body.dark .s-in, body.dark .s-ta { background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.15); color:#fff; }
+
+  /* ---- Dark / glassy theme (toggle) ---- */
+  body.dark { background: rgba(18,20,28,0.55); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); color:#f0f2f8; border:1px solid rgba(255,255,255,0.12); }
+  body.dark #bar { background: rgba(255,255,255,0.04); border-bottom:1px solid rgba(255,255,255,0.08); }
+  body.dark .btn { background: rgba(255,255,255,0.12); color:#fff; }
+  body.dark .btn:hover { background: rgba(255,255,255,0.22); }
+  body.dark .btn.primary { background:#3b82f6; }
+  body.dark #left { border-right:1px solid rgba(255,255,255,0.1); }
+  body.dark .colhead { background: rgba(18,20,28,0.6); }
+  body.dark .qitem { border-bottom:1px solid rgba(255,255,255,0.06); }
+  body.dark .qitem:hover { background: rgba(255,255,255,0.06); }
+  body.dark .qitem.active { background: rgba(59,130,246,0.28); }
+  body.dark .a { color:#f0f2f8; }
+  body.dark .a code { background: rgba(0,0,0,0.35); }
+  body.dark .a pre { background: rgba(0,0,0,0.4); border:1px solid rgba(255,255,255,0.1); }
+  body.dark #transcript { border-top:1px solid rgba(255,255,255,0.08); }
+  body.dark .remote { color:#9ec9ff; } body.dark .me { color:#a6e6a6; }
+  body.dark #inputbar { border-top:1px solid rgba(255,255,255,0.08); }
+  body.dark #typed { background: rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.15); color:#fff; }
+</style>
+</head>
+<body>
+  <div id="bar">
+    <button id="start" class="btn primary">Start</button>
+    <button id="stop" class="btn" disabled>Stop</button>
+    <button id="shot" class="btn">📷 Screen</button>
+    <button id="phone" class="btn">📱 Phone</button>
+    <button id="setupBtn" class="btn">⚙ Setup</button>
+    <label title="Language of the answer">Answer:
+      <select id="ansLang">
+        <option value="auto">Auto</option>
+        <option value="english">English</option>
+        <option value="hindi">Hindi</option>
+        <option value="hinglish">Hinglish</option>
+      </select>
+    </label>
+    <label title="Clicks pass through to apps behind. Toggle with Ctrl+Shift+Space."><input type="checkbox" id="clickthru" /> 🖱 Click-through</label>
+    <button id="quit" class="btn" title="Fully close the app (disappears from Task Manager)" style="background:#b91c1c; color:#fff">✕ Quit</button>
+    <span class="spacer"></span>
+    <label><input type="checkbox" id="mictest" /> Answer mic (test)</label>
+    <label><input type="checkbox" id="hide" checked /> Hide capture</label>
+    <label><input type="checkbox" id="skiptb" checked /> Hide taskbar</label>
+    <input id="op" type="range" min="0.3" max="1" step="0.05" value="1" title="Opacity" style="width:56px" />
+    <button id="theme" class="btn" title="Switch light / dark theme">🌓</button>
+    <button id="min" class="btn" title="Minimize">—</button>
+    <button id="max" class="btn" title="Maximize / restore">▢</button>
+  </div>
+  <div id="status">idle · Ctrl+Shift+S = answer what's on screen</div>
+  <div id="setup" style="display:none; flex:1; flex-direction:column; min-height:0; overflow:auto; padding:12px 14px; gap:8px;">
+    <div style="font-size:12px; opacity:.6;">Fill this BEFORE the interview. The AI uses it to tailor every answer to the company, role and tech stack. Saved automatically.</div>
+    <input id="s_company" placeholder="Company (e.g. NPCI)" class="s-in" />
+    <input id="s_role" placeholder="Role / seniority (e.g. Senior Java Backend)" class="s-in" />
+    <input id="s_stack" placeholder="Tech stack (e.g. Java, Spring Boot, Kafka, Microservices, SQL)" class="s-in" />
+    <textarea id="s_topics" placeholder="Topics likely to be asked (e.g. system design, concurrency, REST APIs, DSA)" class="s-ta"></textarea>
+    <textarea id="s_bg" placeholder="Your background / key projects / experience (short — used for behavioral answers)" class="s-ta" style="height:90px"></textarea>
+    <textarea id="s_extra" placeholder="Extra instructions (e.g. keep answers short, prefer Java examples, mention my fintech experience)" class="s-ta"></textarea>
+    <div style="display:flex; gap:8px; align-items:center;">
+      <button id="setupSave" class="btn primary">Save &amp; close</button>
+      <span id="setupStatus" style="font-size:12px; opacity:.7;"></span>
+    </div>
+  </div>
+
+  <div id="cols">
+    <div id="left">
+      <div class="colhead">Questions</div>
+      <div id="qlist"><div class="hint">Interviewer ke questions yahan aayenge. Kisi par click karke answer dekho.</div></div>
+    </div>
+    <div id="right">
+      <div class="colhead">Answer</div>
+      <div id="answer" class="a"><div class="hint">Yahan selected question ka answer stream hoga.</div></div>
+    </div>
+  </div>
+  <div id="inputbar">
+    <input id="typed" placeholder="Type a question or follow-up… (Enter)" />
+    <button id="send" class="btn primary">Send</button>
+  </div>
+  <div id="transcript"></div>
+
+<script>
+const qlist = document.getElementById('qlist');
+const answerEl = document.getElementById('answer');
+const tr = document.getElementById('transcript');
+const statusEl = document.getElementById('status');
+let sessions = [];
+let ctxTurns = [];
+let lastRemote = '';
+let askSeq = 0;
+const store = {};        // id -> { question, answer, el }
+let activeId = null;
+
+document.getElementById('op').addEventListener('input', e => window.api.setOpacity(parseFloat(e.target.value)));
+document.getElementById('hide').addEventListener('change', e => window.api.setCaptureHidden(e.target.checked));
+document.getElementById('skiptb').addEventListener('change', e => window.api.setSkipTaskbar(e.target.checked));
+document.getElementById('clickthru').addEventListener('change', e => window.api.setClickThrough(e.target.checked));
+document.getElementById('quit').addEventListener('click', () => window.api.quitApp());
+document.getElementById('min').addEventListener('click', () => window.api.minimize());
+document.getElementById('max').addEventListener('click', () => window.api.maximize());
+// Theme toggle (remembers choice). Default = light.
+function applyTheme(t) { document.body.classList.toggle('dark', t === 'dark'); try { localStorage.setItem('theme', t); } catch {} }
+document.getElementById('theme').addEventListener('click', () => applyTheme(document.body.classList.contains('dark') ? 'light' : 'dark'));
+try { applyTheme(localStorage.getItem('theme') || 'light'); } catch { applyTheme('light'); }
+
+window.api.onClickThrough((v) => {
+  document.getElementById('clickthru').checked = v;
+  statusEl.textContent = v ? 'click-through ON · Ctrl+Shift+Space to turn off' : 'click-through OFF';
+});
+
+// ---- Interview setup (company/role/stack/topics/background) ----
+const SETUP_FIELDS = ['s_company','s_role','s_stack','s_topics','s_bg','s_extra'];
+function loadSetup() { for (const id of SETUP_FIELDS) { try { const v = localStorage.getItem(id); if (v != null) document.getElementById(id).value = v; } catch {} } }
+function saveSetup() { for (const id of SETUP_FIELDS) { try { localStorage.setItem(id, document.getElementById(id).value); } catch {} } }
+function interviewContext() {
+  const g = (id) => document.getElementById(id).value.trim();
+  const c = g('s_company'), r = g('s_role'), st = g('s_stack'), t = g('s_topics'), b = g('s_bg'), e = g('s_extra');
+  if (!c && !r && !st && !t && !b && !e) return '';
+  let s = 'INTERVIEW CONTEXT (tailor every answer to this):\n';
+  if (c) s += 'Company: ' + c + '\n';
+  if (r) s += 'Role: ' + r + '\n';
+  if (st) s += 'Tech stack (prefer examples/answers in this stack): ' + st + '\n';
+  if (t) s += 'Likely topics: ' + t + '\n';
+  if (b) s += "Candidate background (use for behavioral/'tell me about' answers): " + b + '\n';
+  if (e) s += 'Extra instructions: ' + e + '\n';
+  return s;
+}
+function toggleSetup(show) {
+  const on = show === undefined ? document.getElementById('setup').style.display === 'none' : show;
+  document.getElementById('setup').style.display = on ? 'flex' : 'none';
+  document.getElementById('cols').style.display = on ? 'none' : 'flex';
+}
+
+const SYSTEM = `You help a candidate ANSWER interview questions OUT LOUD, in SIMPLE, EASY, HUMAN English - like a real person talking, NOT like an AI or a textbook.
+
+STYLE (most important):
+- Very simple, everyday words. Short sentences. Easy to read and SAY out loud.
+- Sound natural and human. NEVER robotic. No "Certainly", "As an AI", "In this response", no heavy headings.
+- Avoid unnecessary hard/academic words (no "instantiated", "paradigm", "enforce"). Say it the easy way.
+- Keep it short - something you can speak in about 20-30 seconds.
+- HARD WORDS: some technical terms are expected in an interview (idempotent, latency, mitigate, REST, etc.) - keep those, but the FIRST time one appears, add a quick pronunciation and tiny meaning in brackets so the candidate can say it and understand it. Example: "idempotent (say: eye-dem-POH-tent = doing it again changes nothing)". Do this for any word a non-native speaker might not know or be able to pronounce.
+
+ANSWER FORMAT (ALWAYS use this shape):
+- Start with "Short answer:" then 2-4 natural spoken sentences - the overall approach / how a real engineer would answer OUT LOUD first (confident, human, interview-ready). This part alone must be a solid answer if the candidate only says that.
+- Then "Detailed answer:" with a few SHORT numbered points (one line each) - the key specific things. Concise, NOT a long story.
+- You may end with ONE short "Interview tip:" line.
+
+BE CORRECT AND RELEVANT: cover the genuinely important points. For broad questions, cover the main areas that matter - e.g. "improve Spring Boot performance" should include caching, database/query tuning & indexes, connection pooling, async/non-blocking, pagination (not only startup tricks). If the question is ambiguous, answer the most common interview meaning.
+
+CODE: include code ONLY if the question clearly asks to implement / write / code something ("implement", "write code", "code it"). Otherwise NO code. For system design: simple components and why, in easy words, no code.
+
+Answer the LATEST question DIRECTLY and on its own terms. Earlier discussion is only background - do NOT let a previous topic change what the current question means (e.g. if they now ask "@Component vs @Service", answer about those Spring annotations, not the earlier topic).
+
+The question comes from live speech-to-text and OFTEN has errors, missing words, or is cut off (Indian accent, long pauses). Work out the INTENDED question and answer that. If it looks cut off, answer the most likely complete question. Never mention the transcription errors. No filler.`;
+
+function render(t) {
+  let h = t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  h = h.replace(/```[\w]*\n?([\s\S]*?)```/g, (_m, c) => '<pre>' + c + '</pre>');
+  h = h.replace(/`([^`]+)`/g, '<code>$1</code>');
+  return h;
+}
+
+function selectQ(id) {
+  activeId = id;
+  for (const k in store) store[k].el.classList.toggle('active', k === id);
+  answerEl.innerHTML = render(store[id].answer || '…');
+}
+
+function addQuestion(id, question) {
+  const el = document.createElement('div');
+  el.className = 'qitem';
+  el.textContent = question;
+  el.onclick = () => selectQ(id);
+  if (qlist.querySelector('.hint')) qlist.innerHTML = '';
+  qlist.prepend(el);
+  store[id] = { question, answer: '', el };
+  selectQ(id);
+}
+
+let lastImage = null; // base64 of last screenshot, for "more code" etc.
+
+async function ask(question, imageB64, extraInstr) {
+  const hasLlm = await window.api.hasLlm();
+  if (!hasLlm) { statusEl.textContent = '⚠ Set an LLM key in .env, then restart'; return; }
+  if (imageB64) lastImage = imageB64;
+  const id = 'a' + (++askSeq);
+  addQuestion(id, question);
+
+  const userContent = [];
+  if (imageB64) userContent.push({ type: 'image', source: { type: 'base64', media_type: 'image/png', data: imageB64 } });
+  userContent.push({ type: 'text', text: question });
+  const messages = ctxTurns.slice(-4).concat([{ role: 'user', content: userContent }]);
+  const mc = interviewContext();
+  let system = SYSTEM;
+  const lang = document.getElementById('ansLang').value;
+  const langInstr = lang === 'hindi' ? 'ANSWER LANGUAGE: Reply in simple, natural Hindi (Devanagari). Keep technical terms in English where normal, but explain in easy Hindi.'
+    : lang === 'hinglish' ? 'ANSWER LANGUAGE: Reply in Hinglish (Hindi written in Roman/Latin script, mixed with common English words) - easy and natural.'
+    : lang === 'english' ? 'ANSWER LANGUAGE: Reply in simple English.'
+    : 'ANSWER LANGUAGE: Reply in the SAME language the question is asked in. If the question is in Hindi, answer in simple Hindi; if English, answer in simple English; if mixed, use Hinglish.';
+  system += '\n\n' + langInstr;
+  if (mc) system += '\n\n' + mc;
+  if (extraInstr) system += '\n\nExtra instruction for this answer: ' + extraInstr;
+
+  const handler = (d) => {
+    if (d.id !== id) return;
+    if (d.text) {
+      store[id].answer += d.text;
+      if (activeId === id) answerEl.innerHTML = render(store[id].answer);
+      window.api.sendStatus({ question: store[id].question, answer: store[id].answer });
+    }
+    if (d.done) {
+      if (d.error) { store[id].answer = '⚠ ' + d.error; if (activeId===id) answerEl.textContent = store[id].answer; window.api.sendStatus({ answer: store[id].answer }); }
+      else { ctxTurns.push({ role:'user', content: question }); ctxTurns.push({ role:'assistant', content: store[id].answer }); }
+    }
+  };
+  chunkHandlers.push(handler);
+  window.api.sendStatus({ question });
+  window.api.ask({ id, system, messages });
+}
+
+const chunkHandlers = [];
+window.api.onChunk((d) => chunkHandlers.forEach(h => h(d)));
+
+function looksLikeQuestion(text) {
+  let t = text.trim().toLowerCase();
+  if (t.length < 8) return false;
+  if (t.includes('?')) return true;
+  // strip leading filler/acknowledgement so "Sure. Design a..." still counts
+  t = t.replace(/^((sure|okay|ok|right|so|yeah|yep|yup|mhmm|hmm|cool|alright|alright then|next question|next|um|uh|and|now|great|nice|good|well|let me see)[\s,.:;-]+)+/i, '').trim();
+  if (/^(what|why|how|when|where|which|who|can you|could you|would you|will you|tell me|explain|describe|implement|write|design|walk me|give me|difference|compare|let's|lets|consider|suppose|imagine|define)\b/.test(t)) return true;
+  // imperative / request cues anywhere
+  return /\b(explain how|walk me through|how would you|what would you|design a|design an|implement a|implement an|write a|write code|tell me about|what is the difference|difference between)\b/.test(t);
+}
+
+// Does the buffered text look like an UNFINISHED question? (dangling word, too short)
+// e.g. "what is the difference between" → wait for "Spring and Spring Boot".
+function looksIncomplete(t) {
+  const s = t.trim().toLowerCase().replace(/[?.!,]+$/, '');
+  if (!s) return true;
+  if (/\b(between|and|or|the|of|to|a|an|at|vs|versus|is|are|do|does|with|for|in|on|about|than|like)$/.test(s)) return true;
+  if (/^(what|how|why|when|which|who|explain|tell me|describe|compare|difference|give me|walk me)\b/.test(s) && s.split(/\s+/).length < 4) return true;
+  return false;
+}
+
+// Skip the same question if asked again within a few seconds (echo / mic+system double-capture).
+let lastAsked = { text: '', at: 0 };
+function norm(s) { return s.toLowerCase().replace(/[^a-z0-9 ]/g, '').replace(/\s+/g, ' ').trim(); }
+function isDuplicate(text) {
+  const now = Date.now();
+  const n = norm(text);
+  const prev = norm(lastAsked.text);
+  const dup = n && prev && (n === prev || n.includes(prev) || prev.includes(n)) && (now - lastAsked.at < 8000);
+  lastAsked = { text, at: now };
+  return dup;
+}
+
+async function startChannel(label, cls, stream, key) {
+  const actx = new AudioContext({ sampleRate: 16000 });
+  await actx.audioWorklet.addModule('pcm-worklet.js');
+  const src = actx.createMediaStreamSource(stream);
+  const node = new AudioWorkletNode(actx, 'pcm-worklet');
+  src.connect(node);
+  const url = 'wss://api.deepgram.com/v1/listen?model=nova-3&encoding=linear16&sample_rate=16000'
+    + '&channels=1&interim_results=true&endpointing=400&smart_format=true&language=multi';
+  const ws = new WebSocket(url, ['token', key]);
+  let partialEl = null;
+  let qbuf = '';          // collect question fragments
+  let qtimer = null;      // fire ONE answer after the speaker pauses
+  let qStart = 0;         // when this question started (to cap the wait)
+
+  // Keep collecting fragments until we have a COMPLETE question, then answer once.
+  // Handles long pauses mid-question (Indian accent) without answering half a question.
+  function armFlush() {
+    clearTimeout(qtimer);
+    qtimer = setTimeout(() => {
+      const q = qbuf.trim();
+      const total = Date.now() - qStart;
+      const complete = q && looksLikeQuestion(q) && !looksIncomplete(q);
+      if (complete) { qbuf = ''; if (!isDuplicate(q)) { lastRemote = q; ask(q); } return; }
+      if (q && total < 8000) { armFlush(); return; } // not a full question yet → wait for the rest
+      qbuf = ''; // give up (chit-chat / nothing more coming)
+    }, 2200); // wait for ~2.2s of silence so multi-part questions arrive fully
+  }
+
+  ws.onopen = () => { node.port.onmessage = (e) => { if (ws.readyState===1) ws.send(e.data); }; };
+  ws.onmessage = (msg) => {
+    const data = JSON.parse(msg.data);
+    if (data.type !== 'Results') return;
+    const text = data.channel.alternatives[0].transcript;
+    if (!text) return;
+    const micTest = document.getElementById('mictest').checked;
+    // When mic-test is off, your mic (YOU) is just echo of the interviewer - hide it.
+    const showLine = (label === 'REMOTE') || micTest;
+    if (data.is_final) {
+      if (partialEl) { partialEl.remove(); partialEl = null; }
+      if (showLine) { const line = document.createElement('div'); line.className = cls; line.textContent = `${label}: ${text}`; tr.appendChild(line); tr.scrollTop = tr.scrollHeight; }
+      const trigger = (label === 'REMOTE') || (label === 'YOU' && micTest);
+      if (trigger) {
+        // Collect fragments; answer once the question is complete and the speaker pauses.
+        if (!qbuf) qStart = Date.now();
+        qbuf = (qbuf + ' ' + text).trim();
+        armFlush();
+      }
+    } else if (showLine) {
+      if (!partialEl) { partialEl = document.createElement('div'); partialEl.className = cls + ' partial'; tr.appendChild(partialEl); }
+      partialEl.textContent = `${label}: ${text}`; tr.scrollTop = tr.scrollHeight;
+    }
+  };
+  ws.onerror = () => statusEl.textContent = `${label}: websocket error (check Deepgram key)`;
+  sessions.push(() => { clearTimeout(qtimer); try{ws.close();}catch{} actx.close(); stream.getTracks().forEach(t=>t.stop()); });
+}
+
+async function startListening() {
+  if (sessions.length) return;
+  const key = await window.api.getKey();
+  if (!key) { statusEl.textContent = '⚠ Set DEEPGRAM_API_KEY in .env, then restart'; return; }
+  try {
+    const mic = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+    const disp = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: true });
+    disp.getVideoTracks().forEach(t => t.stop());
+    const sys = new MediaStream(disp.getAudioTracks());
+    await startChannel('YOU', 'me', mic, key);
+    await startChannel('REMOTE', 'remote', sys, key);
+    statusEl.textContent = 'listening · mic + system audio';
+    document.getElementById('start').disabled = true;
+    document.getElementById('stop').disabled = false;
+    window.api.sendStatus({ listening: true });
+  } catch (err) { statusEl.textContent = 'error: ' + err.message; window.api.sendStatus({ note: 'start failed' }); }
+}
+
+function stopListening() {
+  sessions.forEach(s => s()); sessions = [];
+  statusEl.textContent = 'stopped';
+  document.getElementById('start').disabled = false;
+  document.getElementById('stop').disabled = true;
+  window.api.sendStatus({ listening: false });
+}
+
+document.getElementById('start').onclick = startListening;
+document.getElementById('stop').onclick = stopListening;
+
+// Re-answer the last question with an extra instruction (from phone).
+function adjust(instr) {
+  if (!lastRemote && !lastImage) { statusEl.textContent = 'no question yet'; return; }
+  ask(lastRemote || 'Answer the problem shown on screen.', lastImage, instr);
+}
+
+// Typed question (desktop).
+function sendTyped() {
+  const el = document.getElementById('typed');
+  const v = el.value.trim();
+  if (!v) return;
+  lastRemote = v;
+  ask(v);
+  el.value = '';
+}
+document.getElementById('send').onclick = sendTyped;
+document.getElementById('typed').addEventListener('keydown', e => { if (e.key === 'Enter') sendTyped(); });
+
+// Commands coming from the phone remote.
+window.api.onRemoteCmd((c) => {
+  switch (c.action) {
+    case 'start': startListening(); break;
+    case 'stop': stopListening(); break;
+    case 'screenshot': doScreenshot(); break;
+    case 'shorter': adjust('Make it shorter - 2-3 sentences max.'); break;
+    case 'longer': adjust('Explain in more depth with reasoning.'); break;
+    case 'resume': adjust('Tie the answer to the candidate resume and experience.'); break;
+    case 'code': adjust('Focus on complete, correct code with comments.'); break;
+    case 'hide_on': document.getElementById('hide').checked = true; window.api.setCaptureHidden(true); break;
+    case 'hide_off': document.getElementById('hide').checked = false; window.api.setCaptureHidden(false); break;
+    case 'ask': if (c.text) { lastRemote = c.text; ask(c.text); } break;
+    case 'scroll': { const r = document.getElementById('right'); if (r) r.scrollTop += (c.dy || 0); break; }
+    case 'theme': applyTheme(document.body.classList.contains('dark') ? 'light' : 'dark'); break;
+  }
+});
+
+// Show the phone URL when 📱 Phone is clicked.
+document.getElementById('phone').onclick = async () => {
+  const info = await window.api.getRemoteInfo();
+  const body = document.getElementById('answer');
+  activeId = null;
+  for (const k in store) store[k].el.classList.remove('active');
+  body.innerHTML = '<b>Phone remote</b> — ek baar phone par save/bookmark karo, token ab fixed hai.<br><br>'
+    + '1) Normal (IP based):<br><code style="font-size:15px">' + info.url + '</code><br><br>'
+    + '2) IP badal jaye to try karo (naam based):<br><code style="font-size:15px">' + info.hostUrl + '</code><br><br>'
+    + '<span style="opacity:.6">Same Wi-Fi zaroori. Port: ' + info.port + ' · Token (fixed): ' + info.token + '</span>';
+};
+
+const CODING_INSTR = `This is a coding problem on screen. Give a COMPLETE answer in this order:
+1. **Problem**: restate what is being asked in 1-2 lines.
+2. **Approach**: the idea, 2-4 bullets.
+3. **Complexity**: time and space.
+4. **Code**: full, correct, runnable solution in a fenced code block (use the language shown on screen; default Java).
+5. **Dry run**: trace one example input step by step, briefly.
+Do not skip the code or the dry run.`;
+
+async function doScreenshot() {
+  statusEl.textContent = 'capturing screen…';
+  const r = await window.api.captureScreen();
+  if (!r.ok) { statusEl.textContent = 'screenshot failed'; return; }
+  statusEl.textContent = 'reading screen…';
+  const q = 'Solve the coding/technical problem shown on screen.';
+  ask(q, r.b64, CODING_INSTR);
+}
+document.getElementById('shot').onclick = doScreenshot;
+window.api.onHotkeyScreenshot(doScreenshot);
+
+// Setup panel wiring (after all functions/consts are defined)
+loadSetup();
+document.getElementById('setupBtn').addEventListener('click', () => toggleSetup());
+document.getElementById('setupSave').addEventListener('click', () => { saveSetup(); document.getElementById('setupStatus').textContent = '✓ saved'; setTimeout(() => toggleSetup(false), 500); });
+SETUP_FIELDS.forEach(id => document.getElementById(id).addEventListener('input', saveSetup));
+</script>
+</body>
+</html>

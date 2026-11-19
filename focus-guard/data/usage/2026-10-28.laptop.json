@@ -1,0 +1,18 @@
+{
+ "focus": 142.58897352218628,
+ "distraction": 104.37767934799194,
+ "offtask": 72.29012703895569,
+ "other": 735.9877743721008,
+ "apps": {
+  "distraction:whatsapp": 52.19385814666748,
+  "focus:focus guard": 56.24238181114197,
+  "offtask:chrome": 72.29012703895569,
+  "distraction:porn": 6.012955904006958,
+  "focus:leetcode": 60.23124074935913,
+  "distraction:youtube": 22.061100482940674,
+  "focus:Google Chrome": 26.11535096168518,
+  "distraction:instagram": 24.10976481437683
+ },
+ "blocks": 7,
+ "resisted": 7
+}

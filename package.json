@@ -1,0 +1,15 @@
+{
+  "name": "meeting-help-ai",
+  "version": "0.0.1",
+  "description": "Phase 0: audio capture -> streaming STT -> latency check",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron ."
+  },
+  "devDependencies": {
+    "electron": "^38.8.6"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.131.0"
+  }
+}

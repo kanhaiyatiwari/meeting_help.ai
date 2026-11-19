@@ -1,0 +1,287 @@
+{
+ "47604e018929afb5": {
+  "verdict": "related",
+  "reason": "Spring notes chat, relevant to Spring Boot study",
+  "ts": 1791610136.2835715
+ },
+ "d7bba5511792ea3b": {
+  "verdict": "unrelated",
+  "reason": "WhatsApp chat, Spring Boot se unrelated hai",
+  "ts": 1791610137.1472058
+ },
+ "db9fad815d99fd32": {
+  "verdict": "browsing",
+  "reason": "WhatsApp chat list, study se unrelated",
+  "ts": 1791610137.7629097
+ },
+ "e73b53fff5ab470e": {
+  "verdict": "unrelated",
+  "reason": "WhatsApp chat, Spring Boot se unrelated",
+  "ts": 1791610138.567414
+ },
+ "4ac2e99a2c1703e7": {
+  "verdict": "related",
+  "reason": "Java prep course Spring Boot study ke liye relevant hai.",
+  "ts": 1791610141.7173247
+ },
+ "ee319c7af47f56e5": {
+  "verdict": "unrelated",
+  "reason": "Startup ideas, Spring Boot se unrelated hai",
+  "ts": 1791610142.4154432
+ },
+ "5031eba316ef4edb": {
+  "verdict": "browsing",
+  "reason": "YouTube home page open, no specific content visible to check slot relevance.",
+  "ts": 1791610145.547301
+ },
+ "faaf3d41c9a47aa5": {
+  "verdict": "browsing",
+  "reason": "YouTube home feed with entertainment videos, not study related.",
+  "ts": 1791610150.08269
+ },
+ "79a071208572db54": {
+  "verdict": "browsing",
+  "reason": "Instagram feed hai, Spring Boot se unrelated",
+  "ts": 1791610150.9630306
+ },
+ "3f5f1e07f5af85e1": {
+  "verdict": "related",
+  "reason": "YouTube video playing; Spring Boot tutorial matches slot.",
+  "ts": 1791610154.2788746
+ },
+ "8e9891b26f6dce4b": {
+  "verdict": "unrelated",
+  "reason": "Movie trailer dekha, Spring Boot se koi relation nahi",
+  "ts": 1791610155.0115209
+ },
+ "2ed932c2681be09a": {
+  "verdict": "unrelated",
+  "reason": "YouTube Short with comedy content, not related to Spring Boot.",
+  "ts": 1791610159.4526196
+ },
+ "f3a6e89a8db48e6b": {
+  "verdict": "neutral",
+  "reason": "Focus Guard tool, Spring Boot se unrelated",
+  "ts": 1791656502.1835742
+ },
+ "e7cf8416a75da112": {
+  "verdict": "browsing",
+  "reason": "YouTube feed hai, study se unrelated hai",
+  "ts": 1791610222.3860762
+ },
+ "e319f294c339f839": {
+  "verdict": "related",
+  "reason": "Spring boot queries dikh rahe hain, study se related",
+  "ts": 1791610225.0271952
+ },
+ "58ce30d623bde650": {
+  "verdict": "related",
+  "reason": "Spring boot interview saw, study ke liye relevant hai",
+  "ts": 1791610228.3120036
+ },
+ "7dec2e3c11506dc7": {
+  "verdict": "related",
+  "reason": "Search results spring boot, study ke liye relevant",
+  "ts": 1791610229.151578
+ },
+ "b1040b6cf4239ef9": {
+  "verdict": "unrelated",
+  "reason": "YouTube video, study se unrelated, entertainment",
+  "ts": 1791610233.8331213
+ },
+ "75fe44a568f05b68": {
+  "verdict": "neutral",
+  "reason": "YouTube app list, study se unrelated hai",
+  "ts": 1791610246.3285923
+ },
+ "e1041c335e1cd56e": {
+  "verdict": "unrelated",
+  "reason": "YouTube video ad, Spring Boot se unrelated hai",
+  "ts": 1791610247.8645418
+ },
+ "12947ef84eb8153f": {
+  "verdict": "related",
+  "reason": "Spring Boot interview video, study ke liye sahi hai",
+  "ts": 1791610257.4536617
+ },
+ "15eb83a89f38c757": {
+  "verdict": "related",
+  "reason": "Spring Boot interview video, study ke liye relevant hai",
+  "ts": 1791610266.2341704
+ },
+ "d6c9fc03aa357ee7": {
+  "verdict": "related",
+  "reason": "Spring Boot interview video, study ke liye relevant hai",
+  "ts": 1791610274.3441348
+ },
+ "e8319101e2801391": {
+  "verdict": "related",
+  "reason": "Spring Boot Shorts dekh rahe hain, study se related",
+  "ts": 1791610277.7181847
+ },
+ "cc0e13cdc510f0b7": {
+  "verdict": "browsing",
+  "reason": "YouTube entertainment, study se unrelated hai",
+  "ts": 1791610280.652732
+ },
+ "7c0ee8ae7127b1ec": {
+  "verdict": "browsing",
+  "reason": "YouTube entertainment, Spring Boot study se unrelated",
+  "ts": 1791610282.5437267
+ },
+ "1976037f606b417f": {
+  "verdict": "related",
+  "reason": "Search results spring boot, study ke liye relevant hai",
+  "ts": 1791610291.00147
+ },
+ "ed0d601f3b438e70": {
+  "verdict": "browsing",
+  "reason": "YouTube ka home feed, study se unrelated hai",
+  "ts": 1791610294.0398178
+ },
+ "cfda8228505139cb": {
+  "verdict": "browsing",
+  "reason": "YouTube ka home feed, study se unrelated hai",
+  "ts": 1791610294.825061
+ },
+ "e962c2f27cb0503b": {
+  "verdict": "browsing",
+  "reason": "YouTube videos dekh rahe, study se unrelated",
+  "ts": 1791610302.4886773
+ },
+ "bf7ec842ac35936b": {
+  "verdict": "unrelated",
+  "reason": "YouTube Shorts video, Spring study se unrelated",
+  "ts": 1791610334.8494632
+ },
+ "b5b72c37cdc53baa": {
+  "verdict": "unrelated",
+  "reason": "YouTube Shorts music, Spring Boot se unrelated",
+  "ts": 1791610335.723729
+ },
+ "3160fc24aedbed8c": {
+  "verdict": "unrelated",
+  "reason": "Reel video, Spring Boot se bilkul unrelated",
+  "ts": 1791610343.997636
+ },
+ "09e1a09c638bc226": {
+  "verdict": "unrelated",
+  "reason": "Claude chat hai, Spring Boot se unrelated",
+  "ts": 1791610384.4447417
+ },
+ "3448bd134211331f": {
+  "verdict": "browsing",
+  "reason": "YouTube video list, Spring Boot se unrelated hai",
+  "ts": 1791610416.4117155
+ },
+ "cddb9a87b3f32fdb": {
+  "verdict": "related",
+  "reason": "Spring Boot interview video, study ke liye relevant hai",
+  "ts": 1791610418.4785907
+ },
+ "e4c94227838da391": {
+  "verdict": "unrelated",
+  "reason": "YouTube video, study se unrelated, entertainment hai",
+  "ts": 1791610438.4897761
+ },
+ "eef5af7a7f9583da": {
+  "verdict": "unrelated",
+  "reason": "YouTube video unrelated to Spring Boot study",
+  "ts": 1791610450.6063282
+ },
+ "8b83d1c74d570b70": {
+  "verdict": "related",
+  "reason": "Video Spring Boot interview, study ke liye perfect",
+  "ts": 1791610488.9470155
+ },
+ "4ef5e53cc846d54a": {
+  "verdict": "unrelated",
+  "reason": "Video startup ideas, Spring Boot se unrelated",
+  "ts": 1791610508.9698732
+ },
+ "c639cd5f9dfd904c": {
+  "verdict": "unrelated",
+  "reason": "Video startup ideas, Spring Boot se unrelated",
+  "ts": 1791610514.9644504
+ },
+ "f1e389e60bc8f6ef": {
+  "verdict": "browsing",
+  "reason": "Download history, Spring Boot se koi lena dena nahi",
+  "ts": 1791610541.142433
+ },
+ "38b31a79c43005a8": {
+  "verdict": "browsing",
+  "reason": "YouTube search, Spring Boot se unrelated hai",
+  "ts": 1791610979.3727863
+ },
+ "a90c5b7e0867119e": {
+  "verdict": "related",
+  "reason": "Video tutorial hai, Spring Boot padhai se related",
+  "ts": 1791611007.3851845
+ },
+ "317975981de7be16": {
+  "verdict": "neutral",
+  "reason": "Settings khola, Spring Boot se unrelated",
+  "ts": 1791656470.265348
+ },
+ "c3c3b3b3c42a09ff": {
+  "verdict": "neutral",
+  "reason": "Naya Chrome tab, Spring Boot se koi sambandh nahi",
+  "ts": 1791630948.034426
+ },
+ "ad1087d3ea93741d": {
+  "verdict": "unrelated",
+  "reason": "Mindset article, Spring Boot se unrelated",
+  "ts": 1791656472.3034985
+ },
+ "606da404814c9158": {
+  "verdict": "unclear",
+  "reason": "ChatGPT page, topic unclear, not Spring Boot",
+  "ts": 1791656476.6825562
+ },
+ "817bb21f06dedd90": {
+  "verdict": "unrelated",
+  "reason": "Meet mock video call, DSA practice se unrelated",
+  "ts": 1793169289.116155
+ },
+ "ccd5ae41d6264624": {
+  "verdict": "unrelated",
+  "reason": "Meeting screen, DSA practice se unrelated hai",
+  "ts": 1793169292.8520095
+ },
+ "d6d63f5b467bb8ee": {
+  "verdict": "browsing",
+  "reason": "YouTube feed hai, DSA se koi lena dena nahi",
+  "ts": 1793169339.1640527
+ },
+ "66917476cab6f0f6": {
+  "verdict": "unrelated",
+  "reason": "Video entertainment, DSA practice se unrelated hai",
+  "ts": 1793169353.1702716
+ },
+ "9a567af07cdc8ee5": {
+  "verdict": "unclear",
+  "reason": "ChatGPT open hai, topic unclear, DSA ho sakta hai",
+  "ts": 1793169409.641986
+ },
+ "43e7ff66f5fd2817": {
+  "verdict": "unrelated",
+  "reason": "Article unrelated, DSA practice ke liye nahi",
+  "ts": 1793169453.5540502
+ },
+ "022763bc2203c5fa": {
+  "verdict": "related",
+  "reason": "DSA questions search, slot ke liye relevant hai",
+  "ts": 1793169470.6460378
+ },
+ "8e955892936dc8b5": {
+  "verdict": "related",
+  "reason": "DSA list hai, test ke liye bilkul sahi",
+  "ts": 1793169477.8546524
+ },
+ "a31bc0142eb9b5f7": {
+  "verdict": "unrelated",
+  "reason": "Meet video, DSA se unrelated hai",
+  "ts": 1793169499.950771
+ }
+}

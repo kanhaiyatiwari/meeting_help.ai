@@ -1,0 +1,9 @@
+{
+  "name": "meeting-assistant",
+  "version": "0.0.1",
+  "description": "Real-time meeting helper: translate others, suggest what to say, private presenter script",
+  "main": "main.js",
+  "scripts": {
+    "start": "..\\node_modules\\electron\\dist\\electron.exe ."
+  }
+}

@@ -1,0 +1,13 @@
+{
+ "focus": 0,
+ "distraction": 20258.122,
+ "offtask": 0,
+ "other": 6319.652999999999,
+ "apps": {
+  "distraction:instagram": 15346.952,
+  "distraction:whatsapp": 949.49,
+  "distraction:youtube": 3961.68
+ },
+ "blocks": 32.0,
+ "resisted": 24.0
+}

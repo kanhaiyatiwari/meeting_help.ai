@@ -1,0 +1,244 @@
+{
+  "grace_seconds": 15,
+  "distraction_grace_seconds": 3,
+  "snooze_minutes": 10,
+  "min_reason_chars": 25,
+  "neutral_apps": [
+    "explorer.exe",
+    "taskmgr.exe",
+    "searchhost.exe",
+    "shellexperiencehost.exe",
+    "startmenuexperiencehost.exe",
+    "lockapp.exe",
+    "applicationframehost.exe"
+  ],
+  "distractions": [
+    "youtube",
+    "instagram",
+    "reels",
+    "shorts",
+    "netflix",
+    "hotstar",
+    "primevideo",
+    "facebook",
+    "twitter",
+    "/ x",
+    "reddit",
+    "whatsapp",
+    "telegram",
+    "snapchat",
+    "cricbuzz"
+  ],
+  "never_allowed": [
+    "porn",
+    "xxx",
+    "xvideos",
+    "xnxx",
+    "xhamster",
+    "pornhub",
+    "onlyfans",
+    "nsfw",
+    "hentai",
+    "sex video"
+  ],
+  "blocks": [
+    {
+      "days": [
+        "mon"
+      ],
+      "date": "2026-10-12",
+      "carry": true,
+      "start": "00:00",
+      "end": "00:30",
+      "task": "Spring Boot study",
+      "kind": "spring",
+      "allow": [
+        "spring",
+        "baeldung",
+        "idea64.exe",
+        "postman",
+        "localhost",
+        "stackoverflow",
+        "code.exe"
+      ]
+    },
+    {
+      "days": [
+        "sat"
+      ],
+      "date": "2026-10-10",
+      "start": "09:00",
+      "end": "12:00",
+      "task": "Spring Boot study",
+      "kind": "spring",
+      "allow": [
+        "spring",
+        "baeldung",
+        "idea64.exe",
+        "postman",
+        "localhost",
+        "stackoverflow",
+        "code.exe"
+      ]
+    },
+    {
+      "days": [
+        "sun"
+      ],
+      "date": "2026-10-11",
+      "start": "11:20",
+      "end": "13:00",
+      "task": "Spring Boot study",
+      "kind": "spring",
+      "allow": [
+        "spring",
+        "baeldung",
+        "idea64.exe",
+        "postman",
+        "localhost",
+        "stackoverflow",
+        "code.exe"
+      ]
+    },
+    {
+      "days": [
+        "sun"
+      ],
+      "date": "2026-10-11",
+      "start": "14:00",
+      "end": "16:00",
+      "task": "Sunbase kaam",
+      "kind": "office",
+      "allow": [
+        "outlook",
+        "teams",
+        "slack",
+        "jira",
+        "idea64.exe",
+        "code.exe",
+        "chrome.exe",
+        "msedge.exe",
+        "sunbase"
+      ]
+    },
+    {
+      "days": [
+        "sat"
+      ],
+      "date": "2026-10-10",
+      "start": "14:00",
+      "end": "16:00",
+      "task": "Sunbase kaam",
+      "kind": "office",
+      "allow": [
+        "outlook",
+        "teams",
+        "slack",
+        "jira",
+        "idea64.exe",
+        "code.exe",
+        "chrome.exe",
+        "msedge.exe",
+        "sunbase"
+      ]
+    },
+    {
+      "days": [
+        "sun"
+      ],
+      "date": "2026-10-11",
+      "start": "16:00",
+      "end": "18:00",
+      "task": "Spring Boot study",
+      "kind": "spring",
+      "allow": [
+        "spring",
+        "baeldung",
+        "idea64.exe",
+        "postman",
+        "localhost",
+        "stackoverflow",
+        "code.exe"
+      ]
+    },
+    {
+      "days": [
+        "sat"
+      ],
+      "date": "2026-10-10",
+      "start": "16:00",
+      "end": "18:00",
+      "task": "Spring Boot study",
+      "kind": "spring",
+      "allow": [
+        "spring",
+        "baeldung",
+        "idea64.exe",
+        "postman",
+        "localhost",
+        "stackoverflow",
+        "code.exe"
+      ]
+    },
+    {
+      "days": [
+        "sun"
+      ],
+      "date": "2026-10-11",
+      "start": "18:00",
+      "end": "19:30",
+      "task": "Ghoomna break",
+      "kind": "custom",
+      "allow": []
+    },
+    {
+      "days": [
+        "sat"
+      ],
+      "date": "2026-10-10",
+      "start": "18:00",
+      "end": "19:30",
+      "task": "Ghoomna break",
+      "kind": "custom",
+      "allow": []
+    },
+    {
+      "days": [
+        "sun"
+      ],
+      "date": "2026-10-11",
+      "start": "22:30",
+      "end": "23:59",
+      "task": "Spring Boot study",
+      "kind": "spring",
+      "allow": [
+        "spring",
+        "baeldung",
+        "idea64.exe",
+        "postman",
+        "localhost",
+        "stackoverflow",
+        "code.exe"
+      ]
+    },
+    {
+      "days": [
+        "sat"
+      ],
+      "date": "2026-10-10",
+      "start": "22:30",
+      "end": "23:59",
+      "task": "Spring Boot study",
+      "kind": "spring",
+      "allow": [
+        "spring",
+        "baeldung",
+        "idea64.exe",
+        "postman",
+        "localhost",
+        "stackoverflow",
+        "code.exe"
+      ]
+    }
+  ]
+}

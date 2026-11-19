@@ -1,0 +1,83 @@
+{
+ "goals": [],
+ "tasks": [
+  {
+   "id": "fb77f832",
+   "title": "Spring Boot study (11:20–13:00)",
+   "goal_id": null,
+   "amount": 1,
+   "slot": true,
+   "date": "2026-10-11"
+  },
+  {
+   "id": "f239cc8d",
+   "title": "Sunbase kaam (14:00–16:00)",
+   "goal_id": null,
+   "amount": 1,
+   "slot": true,
+   "date": "2026-10-11"
+  },
+  {
+   "id": "493c4e08",
+   "title": "Spring Boot study (16:00–18:00)",
+   "goal_id": null,
+   "amount": 1,
+   "slot": true,
+   "date": "2026-10-11"
+  },
+  {
+   "id": "ae447935",
+   "title": "Ghoomna break (18:00–19:30)",
+   "goal_id": null,
+   "amount": 1,
+   "slot": true,
+   "date": "2026-10-11"
+  },
+  {
+   "id": "b81448a9",
+   "title": "Spring Boot study (22:30–00:30)",
+   "goal_id": null,
+   "amount": 1,
+   "slot": true,
+   "date": "2026-10-11"
+  },
+  {
+   "id": "c537ddc7",
+   "title": "Sunbase kaam (14:00–16:00)",
+   "goal_id": null,
+   "amount": 1,
+   "slot": true,
+   "date": "2026-10-10"
+  },
+  {
+   "id": "74c21434",
+   "title": "Spring Boot study (16:00–18:00)",
+   "goal_id": null,
+   "amount": 1,
+   "slot": true,
+   "date": "2026-10-10"
+  },
+  {
+   "id": "16ac7c44",
+   "title": "Ghoomna break (18:00–19:30)",
+   "goal_id": null,
+   "amount": 1,
+   "slot": true,
+   "date": "2026-10-10"
+  },
+  {
+   "id": "36f1ce34",
+   "title": "Spring Boot study (22:30–23:59)",
+   "goal_id": null,
+   "amount": 1,
+   "slot": true,
+   "date": "2026-10-10"
+  }
+ ],
+ "done": {
+  "2026-10-10": [
+   "9afd0dfc"
+  ]
+ },
+ "daily_focus_target_h": 4
+}

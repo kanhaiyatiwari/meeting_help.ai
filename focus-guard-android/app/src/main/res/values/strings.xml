@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">Focus Guard</string>
+    <string name="service_label">Focus Guard blocker</string>
+    <string name="service_description">Study slot ke time Instagram, YouTube jaise distracting apps par block screen dikhata hai. Ye sirf ye dekhta hai ki kaunsa app ya website khula hai — koi data laptop ke alawa kahin nahi jaata.</string>
+</resources>

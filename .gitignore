@@ -1,0 +1,13 @@
+# Dependencies
+node_modules/
+**/node_modules/
+
+# Secrets — NEVER commit these (keys, pairing tokens)
+.env
+**/.env
+.pairing
+**/.pairing
+
+# OS / editor junk
+.DS_Store
+Thumbs.db

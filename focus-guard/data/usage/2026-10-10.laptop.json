@@ -1,0 +1,23 @@
+{
+ "focus": 404.1822512149811,
+ "distraction": 789.8488659858704,
+ "offtask": 1378.2429678440094,
+ "other": 12338.44124341011,
+ "apps": {
+  "focus:focus guard": 138.6341986656189,
+  "offtask:studio64": 54.309964179992676,
+  "offtask:claude": 361.713684797287,
+  "offtask:pickerhost": 10.030513286590576,
+  "offtask:chrome": 313.44847559928894,
+  "distraction:xxx": 16.06168031692505,
+  "distraction:whatsapp": 653.2416772842407,
+  "offtask:msedge": 526.2618727684021,
+  "focus:idea64": 6.04313588142395,
+  "offtask:shellhost": 110.47109842300415,
+  "offtask:snippingtool": 2.0073587894439697,
+  "focus:Google Chrome": 259.50491666793823,
+  "distraction:youtube": 120.54550838470459
+ },
+ "blocks": 73,
+ "resisted": 73
+}

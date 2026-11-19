@@ -1,0 +1,137 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+<title>Copilot Remote</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body { margin: 0; font-family: system-ui, sans-serif; background: #0e1016; color: #eef1f7; padding: 14px; }
+  h1 { font-size: 16px; margin: 0 0 4px; }
+  #status { font-size: 12px; opacity: .7; margin-bottom: 12px; }
+  .dot { display:inline-block; width:8px; height:8px; border-radius:50%; background:#666; margin-right:5px; }
+  .dot.on { background:#4ade80; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  button { font-size: 15px; padding: 14px; border: none; border-radius: 10px; background: #232838; color: #fff; cursor: pointer; }
+  button:active { background: #2e3550; }
+  button.big { grid-column: span 2; font-size: 16px; padding: 16px; }
+  button.go { background: #2563eb; }
+  button.stop { background: #b91c1c; }
+  .sec { margin-top: 16px; font-size: 11px; text-transform: uppercase; letter-spacing: .08em; opacity: .5; }
+  #answer { margin-top: 10px; background: #161a26; border-radius: 10px; padding: 12px; font-size: 14px; line-height: 1.5; white-space: pre-wrap; min-height: 60px; }
+  #q { font-size: 12px; opacity: .65; margin-top: 10px; }
+  pre { background:#0a0c12; padding:8px; border-radius:6px; overflow:auto; }
+</style>
+</head>
+<body>
+  <h1>Copilot Remote</h1>
+  <div id="status"><span class="dot" id="dot"></span><span id="st">connecting…</span></div>
+
+  <div class="grid">
+    <button class="big go" onclick="cmd('start')">▶ Start listening</button>
+    <button class="stop" onclick="cmd('stop')">■ Stop</button>
+    <button onclick="cmd('screenshot')">📷 Read screen</button>
+  </div>
+
+  <div class="sec">Ask / follow-up</div>
+  <div style="display:flex; gap:8px;">
+    <input id="ask" placeholder="Type a question or cross-question…" style="flex:1; font-size:15px; padding:12px; border-radius:10px; border:none; background:#1b2030; color:#fff;" />
+    <button class="go" onclick="sendAsk()">Send</button>
+  </div>
+
+  <div class="sec">Adjust last answer</div>
+  <div class="grid">
+    <button onclick="cmd('shorter')">Shorter</button>
+    <button onclick="cmd('longer')">Explain more</button>
+    <button onclick="cmd('resume')">Focus resume</button>
+    <button onclick="cmd('code')">More code</button>
+  </div>
+
+  <div class="sec">Scroll desktop answer</div>
+  <div class="grid">
+    <button onclick="send({action:'scroll', dy:-250})">▲ Up</button>
+    <button onclick="send({action:'scroll', dy:250})">▼ Down</button>
+  </div>
+
+  <div class="sec">Display (control desktop window)</div>
+  <div class="grid">
+    <button onclick="cmd('zoom_in')">🔍 Zoom +</button>
+    <button onclick="cmd('zoom_out')">🔎 Zoom −</button>
+    <button onclick="cmd('zoom_reset')">Reset zoom</button>
+    <button onclick="cmd('theme')">🌓 Theme</button>
+    <button onclick="cmd('maximize')">▢ Maximize</button>
+    <button onclick="cmd('minimize')">— Minimize</button>
+  </div>
+  <div style="margin-top:8px;">
+    <label style="font-size:12px; opacity:.7;">Opacity</label>
+    <input type="range" min="0.3" max="1" step="0.05" value="1" style="width:100%"
+      oninput="send({action:'opacity', value: parseFloat(this.value)})" />
+  </div>
+
+  <div class="sec">Show / Hide app window</div>
+  <div class="grid">
+    <button class="stop" onclick="cmd('app_hide')">🙈 Hide app</button>
+    <button class="go" onclick="cmd('app_show')">👁 Show app</button>
+  </div>
+
+  <div class="sec">Hide from screen share</div>
+  <div class="grid">
+    <button onclick="cmd('hide_on')">Hide from capture</button>
+    <button onclick="cmd('hide_off')">Show in capture</button>
+  </div>
+
+  <div class="sec">Click-through (type behind the overlay)</div>
+  <div class="grid">
+    <button onclick="cmd('clickthrough_on')">Click-through ON</button>
+    <button onclick="cmd('clickthrough_off')">Click-through OFF</button>
+  </div>
+
+  <div class="sec">Fully close</div>
+  <div class="grid">
+    <button class="stop" style="grid-column: span 2" onclick="if(confirm('Fully quit the desktop app?')) cmd('quit')">✕ Quit app completely</button>
+  </div>
+
+  <div class="sec">Latest</div>
+  <div id="q"></div>
+  <div id="answer">—</div>
+
+<script>
+const t = new URLSearchParams(location.search).get('t');
+const stEl = document.getElementById('st');
+const dot = document.getElementById('dot');
+const ansEl = document.getElementById('answer');
+const qEl = document.getElementById('q');
+
+function render(s){ let h=s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  h=h.replace(/```[\w]*\n?([\s\S]*?)```/g,(_m,c)=>'<pre>'+c+'</pre>'); h=h.replace(/`([^`]+)`/g,'<code>$1</code>'); return h; }
+
+async function send(obj){
+  try { await fetch('/cmd?t='+t, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(obj) }); }
+  catch(e){ stEl.textContent = 'command failed'; }
+}
+function cmd(action){ send({action}); }
+function sendAsk(){
+  const el = document.getElementById('ask');
+  const v = el.value.trim();
+  if (!v) return;
+  send({ action:'ask', text:v });
+  el.value = '';
+}
+
+function connect(){
+  const es = new EventSource('/events?t='+t);
+  es.onopen = () => { stEl.textContent='connected'; };
+  es.onerror = () => { stEl.textContent='reconnecting…'; dot.classList.remove('on'); };
+  es.onmessage = (e) => {
+    const d = JSON.parse(e.data);
+    if (d.listening !== undefined) { dot.classList.toggle('on', d.listening); stEl.textContent = d.listening ? 'listening' : 'idle'; }
+    if (d.question !== undefined) qEl.textContent = d.question ? ('Q: ' + d.question) : '';
+    if (d.answer !== undefined) ansEl.innerHTML = render(d.answer || '—');
+    if (d.note) stEl.textContent = d.note;
+  };
+}
+connect();
+</script>
+</body>
+</html>

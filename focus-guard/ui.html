@@ -1,0 +1,850 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Focus Guard</title>
+<link rel="icon" href="/favicon.ico">
+<style>
+  :root {
+    --bg: #0d0f14; --card: #161922; --card2: #1d212c; --line: #262b38;
+    --text: #eceef4; --muted: #8b92a5; --green: #22c55e; --red: #f43f5e;
+    --dsa: #818cf8; --spring: #34d399; --office: #fbbf24; --custom: #f472b6;
+    /* chart series (validated dark categorical steps) */
+    --s-focus: #3987e5; --s-dist: #e66767; --s-task: #199e70; --s-ghost: #2c3140;
+    --radius: 16px;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  body { background: var(--bg); color: var(--text); font: 15px/1.45 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; padding: 24px 20px 40px; }
+  .wrap { max-width: 760px; margin: 0 auto; }
+  button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; }
+  input, textarea { font: inherit; color: var(--text); background: var(--card2); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; width: 100%; outline: none; }
+  input:focus, textarea:focus { border-color: var(--dsa); }
+  input[type=time]::-webkit-calendar-picker-indicator { filter: invert(1); opacity: .6; }
+
+  /* header */
+  header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+  .logo { font-size: 20px; font-weight: 700; letter-spacing: -.3px; }
+  .logo span { color: var(--green); }
+  .toggle { display: flex; align-items: center; gap: 10px; background: var(--card); border: 1px solid var(--line); padding: 6px 14px 6px 6px; border-radius: 999px; font-weight: 600; font-size: 14px; }
+  .switch { width: 42px; height: 24px; border-radius: 999px; background: #3a3f4d; position: relative; transition: .2s; }
+  .switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: .2s; }
+  .toggle.on .switch { background: var(--green); }
+  .toggle.on .switch::after { left: 21px; }
+
+  /* hero */
+  .hero { background: linear-gradient(135deg, #1b1f2b, #141720); border: 1px solid var(--line); border-radius: 20px; padding: 24px; margin-bottom: 28px; position: relative; overflow: hidden; }
+  .hero .label { color: var(--muted); font-size: 13px; text-transform: uppercase; letter-spacing: 1px; font-weight: 600; }
+  .hero h1 { font-size: 30px; letter-spacing: -.5px; margin: 6px 0 4px; }
+  .hero .sub { color: var(--muted); }
+  .bar { height: 6px; background: var(--line); border-radius: 999px; margin-top: 18px; overflow: hidden; }
+  .bar div { height: 100%; background: var(--accent, var(--green)); border-radius: 999px; transition: width .5s; }
+  .hero .glow { position: absolute; right: -60px; top: -60px; width: 200px; height: 200px; border-radius: 50%; background: var(--accent, var(--green)); opacity: .12; filter: blur(40px); }
+
+  /* section */
+  .row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  h2 { font-size: 17px; }
+  .seg { display: flex; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 3px; }
+  .seg button { padding: 5px 12px; border-radius: 8px; font-size: 13px; color: var(--muted); }
+  .seg button.on { background: var(--card2); color: var(--text); }
+  .primary { background: var(--text); color: var(--bg); font-weight: 600; padding: 9px 16px; border-radius: 10px; }
+  .primary:hover { opacity: .9; }
+  .ghost { background: var(--card); border: 1px solid var(--line); padding: 9px 14px; border-radius: 10px; font-size: 14px; }
+  .ghost:hover { background: var(--card2); }
+  .ghost.brk { color: var(--office); border-color: color-mix(in srgb, var(--office) 40%, var(--line)); margin-left: auto; }
+  .big-opt { flex: 1; padding: 16px 0; font-size: 17px; font-weight: 700; border-radius: 12px; text-align: center; }
+  .timer { font-size: 44px; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -1px; margin: 6px 0 4px; }
+  .hero .end { margin-top: 16px; }
+
+  /* slots */
+  .slots { display: flex; flex-direction: column; gap: 10px; }
+  .slot { display: flex; align-items: center; gap: 16px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; border-left: 4px solid var(--c); }
+  .slot.now { background: var(--card2); box-shadow: 0 0 0 1px var(--c); }
+  .slot .time { font-variant-numeric: tabular-nums; font-weight: 600; min-width: 112px; }
+  .slot .info { flex: 1; min-width: 0; }
+  .slot .task { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .slot .meta { color: var(--muted); font-size: 13px; }
+  .badge { font-size: 11px; font-weight: 700; background: var(--c); color: #111; padding: 2px 8px; border-radius: 999px; margin-left: 8px; vertical-align: 2px; }
+  .icon { width: 32px; height: 32px; border-radius: 8px; color: var(--muted); display: grid; place-items: center; }
+  .icon:hover { background: var(--line); color: var(--text); }
+  .empty { text-align: center; color: var(--muted); padding: 36px; border: 1px dashed var(--line); border-radius: var(--radius); }
+  .foot { display: flex; gap: 10px; margin-top: 28px; flex-wrap: wrap; }
+
+  /* modal */
+  dialog { background: var(--card); color: var(--text); border: 1px solid var(--line); border-radius: 20px; padding: 24px; width: min(520px, calc(100vw - 32px)); }
+  dialog::backdrop { background: rgba(0,0,0,.6); backdrop-filter: blur(3px); }
+  dialog h3 { font-size: 19px; margin-bottom: 18px; }
+  .field { margin-bottom: 16px; }
+  .field > label { display: block; font-size: 13px; color: var(--muted); font-weight: 600; margin-bottom: 7px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { padding: 7px 12px; border-radius: 999px; background: var(--card2); border: 1px solid var(--line); font-size: 14px; }
+  .chip.on { border-color: var(--c, var(--text)); background: color-mix(in srgb, var(--c, #fff) 18%, var(--card2)); }
+  .day { width: 40px; height: 40px; padding: 0; display: grid; place-items: center; font-weight: 600; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; background: var(--card2); border: 1px solid var(--line); border-radius: 10px; padding: 8px; }
+  .tag { background: var(--line); border-radius: 6px; padding: 3px 4px 3px 9px; font-size: 13px; display: flex; align-items: center; gap: 2px; }
+  .tag button { color: var(--muted); padding: 0 5px; }
+  .tag button:hover { color: var(--red); }
+  .tags input { border: 0; background: none; padding: 4px; flex: 1; min-width: 120px; width: auto; }
+  .hint { font-size: 12px; color: var(--muted); margin-top: 6px; }
+  details summary { cursor: pointer; color: var(--muted); font-size: 13px; font-weight: 600; margin-bottom: 8px; }
+  .actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 8px; }
+
+  select { font: inherit; color: var(--text); background: var(--card2); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; width: 100%; }
+
+  /* tabs */
+  .tabs { display: flex; gap: 4px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 4px; margin-bottom: 22px; }
+  .tabs button { flex: 1; padding: 9px 0; border-radius: 10px; color: var(--muted); font-weight: 600; font-size: 14px; }
+  .tabs button.on { background: var(--card2); color: var(--text); }
+  .tabs button:hover:not(.on) { color: var(--text); }
+
+  /* stat tiles */
+  .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .tile { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
+  .tile .k { color: var(--muted); font-size: 12px; font-weight: 600; }
+  .tile .v { font-size: 26px; font-weight: 700; letter-spacing: -.5px; margin-top: 2px; }
+  .tile .v small { font-size: 14px; color: var(--muted); font-weight: 500; }
+  .tile .d { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  @media (max-width: 640px) { .tiles { grid-template-columns: repeat(2, 1fr); } }
+
+  /* tasks */
+  .task { display: flex; align-items: center; gap: 14px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; }
+  .task.done .tname { text-decoration: line-through; color: var(--muted); }
+  .check { width: 24px; height: 24px; border-radius: 8px; border: 2px solid #4a5063; display: grid; place-items: center; flex: none; font-size: 14px; color: transparent; transition: .15s; }
+  .task.done .check { background: var(--green); border-color: var(--green); color: #0b1a10; }
+  .task .tname { font-weight: 600; }
+  .pill { font-size: 11px; color: var(--muted); background: var(--card2); border: 1px solid var(--line); border-radius: 999px; padding: 1px 8px; margin-left: 6px; font-weight: 500; }
+
+  /* goals */
+  .goals { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 640px) { .goals { grid-template-columns: 1fr; } }
+  .goal { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; display: flex; flex-direction: column; gap: 10px; }
+  .goal .top { display: flex; align-items: flex-start; gap: 12px; }
+  .goal .emo { font-size: 28px; line-height: 1; }
+  .goal .gt { font-weight: 700; font-size: 16px; }
+  .goal .num { font-size: 13px; color: var(--muted); }
+  .goal .num b { color: var(--text); font-size: 20px; }
+  .goal .bar { margin-top: 0; height: 8px; }
+  .goal .bar div { background: var(--dsa); }
+  .goal .pace { font-size: 13px; color: var(--muted); }
+  .goal .adj { display: flex; gap: 6px; }
+  .goal .adj button { background: var(--card2); border: 1px solid var(--line); border-radius: 8px; padding: 3px 10px; font-weight: 600; }
+
+  /* charts */
+  .chart-card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 16px 10px; margin-top: 14px; }
+  .chart-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; gap: 10px; }
+  .chart-head h3 { font-size: 15px; }
+  .chart-head .meta { color: var(--muted); font-size: 12px; }
+  .chart svg { display: block; width: 100%; height: auto; }
+  .chart .axis { fill: #898781; font-size: 14px; }
+  .chart .grid { stroke: #2c2c2a; }
+  .chart .base { stroke: #383835; }
+  .chart .hit { fill: transparent; }
+  .chart .hit:hover { fill: rgba(255,255,255,.04); }
+  .tip { position: fixed; pointer-events: none; background: #0b0b0b; border: 1px solid rgba(255,255,255,.12); border-radius: 10px; padding: 8px 10px; font-size: 13px; z-index: 50; white-space: nowrap; }
+  .tip b { font-size: 15px; }
+  .approw { display: flex; align-items: center; gap: 10px; padding: 7px 0; font-size: 14px; }
+  .approw .an { width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .approw .ab { flex: 1; height: 8px; background: var(--card2); border-radius: 4px; overflow: hidden; }
+  .approw .ab div { height: 100%; border-radius: 4px; }
+  .approw .am { width: 64px; text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .legend { display: flex; gap: 14px; font-size: 12px; color: var(--muted); margin-top: 4px; }
+  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+
+  /* AI assistant */
+  .askbar { width: 100%; display: flex; align-items: center; gap: 10px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 13px 16px; margin-bottom: 14px; color: var(--muted); text-align: left; }
+  .askbar span { flex: 1; }
+  .askbar:hover { border-color: var(--dsa); }
+  .chat { display: flex; flex-direction: column; gap: 10px; min-height: 240px; max-height: calc(100vh - 330px); overflow-y: auto; padding: 4px 2px 8px; }
+  .msg { max-width: 85%; padding: 10px 14px; border-radius: 16px; white-space: pre-wrap; line-height: 1.5; }
+  .msg.user { align-self: flex-end; background: var(--dsa); color: #0d0f14; border-bottom-right-radius: 4px; }
+  .msg.ai { align-self: flex-start; background: var(--card); border: 1px solid var(--line); border-bottom-left-radius: 4px; }
+  .msg .src { font-size: 11px; opacity: .6; margin-top: 4px; }
+  .msg .done { margin-top: 8px; display: flex; flex-direction: column; gap: 4px; }
+  .msg .done div { font-size: 13px; background: var(--card2); border-radius: 8px; padding: 4px 9px; }
+  .msg .undo { margin-top: 8px; font-size: 12px; color: var(--muted); border: 1px solid var(--line); border-radius: 8px; padding: 3px 10px; }
+  .msg .undo:hover { color: var(--text); }
+  .msg.typing { color: var(--muted); }
+  .sugg { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+  .sugg button { background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; font-size: 13px; color: var(--muted); }
+  .sugg button:hover { color: var(--text); border-color: var(--dsa); }
+  .composer { display: flex; gap: 8px; align-items: flex-end; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 8px; }
+  .composer textarea { border: 0; background: none; resize: none; max-height: 140px; padding: 8px; }
+  .mic { width: 42px; height: 42px; border-radius: 12px; background: var(--card2); font-size: 18px; flex: none; }
+  .mic.rec { background: var(--red); animation: pulse 1s infinite; }
+  @keyframes pulse { 50% { opacity: .6; } }
+
+  .pair { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; background: var(--card2); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; user-select: all; }
+
+  .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(100px); background: var(--text); color: var(--bg); padding: 12px 18px; border-radius: 12px; font-weight: 600; transition: .3s; max-width: 90vw; }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+  .toast.err { background: var(--red); color: #fff; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo">Focus<span>.</span>Guard</div>
+    <button class="toggle" id="toggle"><div class="switch"></div><span id="toggleText">Guard OFF</span></button>
+  </header>
+
+  <nav class="tabs" id="tabs">
+    <button data-tab="aaj" class="on">🏠 Aaj</button>
+    <button data-tab="ai">🤖 AI</button>
+    <button data-tab="goals">🎯 Goals</button>
+    <button data-tab="stats">📊 Stats</button>
+    <button data-tab="plan">📅 Plan</button>
+  </nav>
+
+  <!-- ===== AAJ ===== -->
+  <div class="tab" id="tab-aaj">
+    <button class="askbar" onclick="goTab('ai'); $('aiIn').focus()">🤖 <span>Bolo ya likho aaj kya karna hai…</span><b>🎤</b></button>
+    <section class="hero" id="hero"></section>
+    <div class="tiles" id="todayTiles"></div>
+    <div class="row" style="margin-top:28px">
+      <h2>Aaj ke tasks</h2>
+      <button class="primary" onclick="openTask()">+ Task</button>
+    </div>
+    <div class="slots" id="taskList"></div>
+    <div class="foot">
+      <button class="ghost brk" id="brkBtn">☕ Break lo</button>
+    </div>
+  </div>
+
+  <!-- ===== AI ASSISTANT ===== -->
+  <div class="tab" id="tab-ai" hidden>
+    <div class="chat" id="chat"></div>
+    <div class="sugg" id="sugg">
+      <button>Aaj ka plan banao: 2 ghante DSA, 1 ghanta Spring</button>
+      <button>Mera progress kaisa chal raha hai?</button>
+      <button>3 leetcode questions ho gaye</button>
+      <button>10 min break chahiye</button>
+    </div>
+    <div class="composer">
+      <button class="mic" id="micBtn" title="Bolo">🎤</button>
+      <textarea id="aiIn" rows="1" placeholder="e.g. aaj 3 leetcode, shaam 6-8 spring boot, aur 300 questions ka goal Dec tak"></textarea>
+      <button class="primary" id="aiSend">Bhejo</button>
+    </div>
+  </div>
+
+  <!-- ===== GOALS ===== -->
+  <div class="tab" id="tab-goals" hidden>
+    <div class="row">
+      <h2>Mere goals</h2>
+      <button class="primary" onclick="openGoal()">+ Goal</button>
+    </div>
+    <div class="goals" id="goalList"></div>
+  </div>
+
+  <!-- ===== STATS ===== -->
+  <div class="tab" id="tab-stats" hidden>
+    <div class="row">
+      <h2>Progress</h2>
+      <div class="seg" id="rangeSeg">
+        <button data-days="7" class="on">7 din</button><button data-days="14">14 din</button><button data-days="30">30 din</button>
+      </div>
+    </div>
+    <div class="tiles" id="statTiles"></div>
+    <div class="chart-card"><div class="chart-head"><h3>Focus hours</h3><span class="meta" id="focusMeta"></span></div><div id="chFocus" class="chart"></div></div>
+    <div class="chart-card"><div class="chart-head"><h3>Distraction minutes (reels, YouTube…)</h3><span class="meta" id="distMeta"></span></div><div id="chDist" class="chart"></div></div>
+    <div class="chart-card"><div class="chart-head"><h3>Tasks complete</h3><span class="meta" id="taskMeta"></span></div><div id="chTasks" class="chart"></div></div>
+    <div class="chart-card"><div class="chart-head"><h3>Aaj time kahan gaya</h3></div><div id="topApps"></div></div>
+  </div>
+
+  <!-- ===== PLAN ===== -->
+  <div class="tab" id="tab-plan" hidden>
+    <div class="row">
+      <h2>Timetable</h2>
+      <div style="display:flex; gap:10px; align-items:center">
+        <div class="seg"><button id="vToday" class="on">Aaj</button><button id="vWeek">Poora hafta</button></div>
+        <button class="primary" id="addBtn">+ Slot</button>
+      </div>
+    </div>
+    <div class="slots" id="slots"></div>
+    <div class="foot">
+      <button class="ghost" id="testBtn">🧪 10-min test karo</button>
+      <button class="ghost" id="listsBtn">🚫 Block lists</button>
+      <button class="ghost" id="targetBtn">⏱ Daily focus target</button>
+      <button class="ghost" onclick="openPhone()">📱 Phone connect</button>
+    </div>
+  </div>
+</div>
+
+<div id="tip" class="tip" hidden></div>
+
+<!-- task editor -->
+<dialog id="taskDlg">
+  <h3 id="taskTitle">Naya task</h3>
+  <div class="field"><label>Kya karna hai?</label><input id="tName" placeholder="e.g. 3 LeetCode mediums"></div>
+  <div class="field two">
+    <div><label>Kis goal ke liye?</label><select id="tGoal"></select></div>
+    <div><label>Goal me kitna jodna hai</label><input id="tAmount" type="number" min="0" step="1" value="1"></div>
+  </div>
+  <div class="field">
+    <label>Kab?</label>
+    <div class="chips"><button class="chip" id="tOnce">Sirf aaj</button><button class="chip" id="tDaily">🔁 Roz</button></div>
+  </div>
+  <div class="actions">
+    <button class="ghost" id="tDelete" style="margin-right:auto; color:var(--red)">Delete</button>
+    <button class="ghost" onclick="taskDlg.close()">Cancel</button>
+    <button class="primary" id="saveTask">Save</button>
+  </div>
+</dialog>
+
+<!-- goal editor -->
+<dialog id="goalDlg">
+  <h3 id="goalTitle">Naya goal</h3>
+  <div class="field two" style="grid-template-columns: 80px 1fr">
+    <div><label>Emoji</label><input id="gEmoji" maxlength="2" value="🎯" style="text-align:center"></div>
+    <div><label>Goal</label><input id="gName" placeholder="e.g. LeetCode 300 questions"></div>
+  </div>
+  <div class="field two">
+    <div><label>Target</label><input id="gTarget" type="number" min="1" placeholder="300"></div>
+    <div><label>Unit</label><input id="gUnit" placeholder="questions / chapters / hours"></div>
+  </div>
+  <div class="field"><label>Deadline</label><input id="gDeadline" type="date"></div>
+  <div class="actions">
+    <button class="ghost" id="gDelete" style="margin-right:auto; color:var(--red)">Delete</button>
+    <button class="ghost" onclick="goalDlg.close()">Cancel</button>
+    <button class="primary" id="saveGoal">Save</button>
+  </div>
+</dialog>
+
+<!-- slot editor -->
+<dialog id="slotDlg">
+  <h3 id="slotTitle">Naya slot</h3>
+  <div class="field">
+    <label>Kya karna hai?</label>
+    <div class="chips" id="presets"></div>
+  </div>
+  <div class="field"><label>Naam</label><input id="fTask" placeholder="e.g. DSA – Graphs"></div>
+  <div class="field two">
+    <div><label>Start</label><input type="time" id="fStart"></div>
+    <div><label>End</label><input type="time" id="fEnd"></div>
+  </div>
+  <div class="field">
+    <label>Kab kab?</label>
+    <div class="chips" id="days"></div>
+    <div class="chips" style="margin-top:8px">
+      <button class="chip" data-q="all">Roz</button><button class="chip" data-q="wk">Weekdays</button><button class="chip" data-q="we">Weekend</button>
+    </div>
+  </div>
+  <details class="field">
+    <summary>Allowed apps / sites ▾</summary>
+    <div class="tags" id="allowTags"><input id="allowIn" placeholder="type karke Enter…"></div>
+    <div class="hint">Window title ya app ka naam — jaise <b>leetcode</b>, <b>idea64.exe</b>. Baaki sab block hoga.</div>
+  </details>
+  <div class="actions">
+    <button class="ghost" onclick="slotDlg.close()">Cancel</button>
+    <button class="primary" id="saveSlot">Save</button>
+  </div>
+</dialog>
+
+<!-- lists editor -->
+<dialog id="listDlg">
+  <h3>Block lists</h3>
+  <div class="field">
+    <label>😴 Distractions — slot ke time block (reason dena padega)</label>
+    <textarea id="lDist" rows="3"></textarea>
+  </div>
+  <div class="field">
+    <label>⛔ Never allowed — 24x7 block, koi excuse nahi</label>
+    <textarea id="lNever" rows="3"></textarea>
+    <div class="hint">Comma se alag karo.</div>
+  </div>
+  <div class="field">
+    <label style="display:flex; gap:10px; align-items:center; cursor:pointer; color:var(--text)">
+      <input type="checkbox" id="lSmart" style="width:auto"> 🤖 Smart mode (AI decide kare page slot se related hai ya nahi)
+    </label>
+    <div class="hint">Slot ke time window ka title (aur phone pe screen ka text) AI ko jaata hai — images nahi. Off karne pe sirf keyword lists chalengi.</div>
+  </div>
+  <div class="actions">
+    <button class="ghost" onclick="listDlg.close()">Cancel</button>
+    <button class="primary" id="saveLists">Save</button>
+  </div>
+</dialog>
+
+<!-- break -->
+<dialog id="brkDlg">
+  <h3>☕ Kitna break chahiye?</h3>
+  <p style="color:var(--muted); margin-bottom:16px">Break ke time guard kuch block nahi karega (porn block chalu rahega). Time khatam hote hi guard wapas ON.</p>
+  <div class="chips" id="brkOpts" style="flex-wrap:nowrap; margin-bottom:8px"></div>
+  <div class="actions"><button class="ghost" onclick="brkDlg.close()">Cancel</button></div>
+</dialog>
+
+<!-- phone pairing -->
+<dialog id="phoneDlg">
+  <h3>📱 Phone connect karo</h3>
+  <p style="color:var(--muted); margin-bottom:16px">Phone aur laptop same Wi-Fi pe hone chahiye. Phone app me ye dono daalo:</p>
+  <div class="field"><label>Laptop address</label><div class="pair" id="pAddr"></div></div>
+  <div class="field"><label>Pairing code</label><div class="pair" id="pCode" style="letter-spacing:6px"></div></div>
+  <p class="hint" id="pStatus"></p>
+  <div class="actions"><button class="primary" onclick="phoneDlg.close()">Done</button></div>
+</dialog>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const DAYS = ["mon","tue","wed","thu","fri","sat","sun"];
+const DAY_SHORT = ["M","T","W","T","F","S","S"];
+const PRESETS = {
+  dsa:    { label: "🧠 DSA", name: "DSA practice", allow: ["leetcode","geeksforgeeks","takeuforward","neetcode","codeforces","idea64.exe","code.exe"] },
+  spring: { label: "🌱 Spring Boot", name: "Spring Boot study", allow: ["spring","baeldung","idea64.exe","postman","localhost","stackoverflow","code.exe"] },
+  office: { label: "💼 Office", name: "Office kaam", allow: ["outlook","teams","slack","jira","idea64.exe","code.exe","chrome.exe","msedge.exe"] },
+  custom: { label: "✏️ Custom", name: "", allow: [] },
+};
+const $ = id => document.getElementById(id);
+let S = null, view = "today", editing = null, form = {};
+
+const kindOf = b => b.kind || (/dsa/i.test(b.task) ? "dsa" : /spring/i.test(b.task) ? "spring" : /office/i.test(b.task) ? "office" : "custom");
+const color = k => `var(--${k})`;
+const todayISO = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+// A day with its own dated plan replaces that day's recurring slots (same rule as the guard).
+const onToday = (b, wd) => {
+  const t = todayISO(), planned = S.cfg.blocks.some(x => x.date === t && !x.carry);
+  if (b.date) return b.date === t && (planned || b.carry);
+  return !planned && (b.days || DAYS).includes(wd);
+};
+const mins = t => { const [h, m] = t.split(":").map(Number); return h * 60 + m; };
+const nowMins = () => { const d = new Date(); return d.getHours() * 60 + d.getMinutes() + d.getSeconds() / 60; };
+const fmt = t => { let [h, m] = t.split(":").map(Number); const ap = h >= 12 ? "PM" : "AM"; h = h % 12 || 12; return `${h}:${String(m).padStart(2,"0")} ${ap}`; };
+const dur = m => m >= 60 ? `${Math.floor(m/60)} hr ${Math.round(m%60)} min` : `${Math.max(1, Math.round(m))} min`;
+const daysText = d => d.length === 7 ? "Roz" : d.join(",") === "mon,tue,wed,thu,fri" ? "Weekdays" : d.join(",") === "sat,sun" ? "Weekend" : d.map(x => x[0].toUpperCase() + x.slice(1)).join(", ");
+
+function toast(msg, err) {
+  const t = $("toast"); t.textContent = msg; t.className = "toast show" + (err ? " err" : "");
+  clearTimeout(t._h); t._h = setTimeout(() => t.className = "toast", 2800);
+}
+
+async function api(path, body) {
+  let r;
+  try {
+    r = await fetch(path, body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : {});
+  } catch {
+    $("toggle").classList.remove("on");
+    $("toggleText").textContent = "⚠️ App disconnected";
+    toast("App band ho gaya hai — desktop icon se dobara kholo", true);
+    return null;
+  }
+  const data = await r.json();
+  if (!r.ok) { toast(data.error || "Kuch gadbad hui", true); return null; }
+  S = data; render(); renderProgress(); return data;
+}
+
+function render() {
+  const { cfg, guard, active, today } = S;
+  $("toggle").classList.toggle("on", guard);
+  $("toggleText").textContent = guard ? "Guard ON" : "Guard OFF";
+
+  breakEnd = S.break_left_sec ? Date.now() + S.break_left_sec * 1000 : 0;
+  $("brkBtn").textContent = breakEnd ? "☕ Break chal raha hai" : "☕ Break lo";
+
+  // hero
+  const hero = $("hero"), b = active != null ? cfg.blocks[active] : null;
+  if (breakEnd) {
+    hero.style.setProperty("--accent", "var(--office)");
+    hero.innerHTML = `<div class="glow"></div><div class="label">☕ Break time</div><div class="timer" id="timer"></div>
+      <div class="sub">${b ? `Uske baad wapas: <b>${esc(b.task)}</b>` : "Guard break ke baad wapas ON ho jayega"}</div>
+      <button class="ghost end" onclick="api('/api/break', {}).then(d => d && toast('Chalo kaam pe 💪'))">Break khatam karo</button>`;
+    tickTimer();
+  } else if (b) {
+    const k = kindOf(b), s = mins(b.start), e = mins(b.end), n = nowMins();
+    hero.style.setProperty("--accent", color(k));
+    hero.innerHTML = `<div class="glow"></div><div class="label">${guard ? "🔒 Abhi ka focus" : "⚠️ Abhi ka focus — guard OFF hai"}</div>
+      <h1>${esc(b.task)}</h1><div class="sub">${fmt(b.start)} – ${fmt(b.end)} · <b>${dur(e - n)}</b> baaki</div>
+      <div class="bar"><div style="width:${Math.min(100, (n - s) / (e - s) * 100)}%"></div></div>`;
+  } else {
+    const n = nowMins();
+    const next = cfg.blocks.filter(x => onToday(x, today) && mins(x.start) > n).sort((a, z) => mins(a.start) - mins(z.start))[0];
+    hero.style.setProperty("--accent", "var(--muted)");
+    hero.innerHTML = `<div class="glow"></div><div class="label">☕ Free time</div><h1>Abhi koi slot nahi</h1>
+      <div class="sub">${next ? `Agla: <b>${esc(next.task)}</b> · ${fmt(next.start)} (${dur(mins(next.start) - n)} me)` : "Aaj ke saare slots ho gaye 🎉"}</div>`;
+  }
+
+  // slots
+  const list = cfg.blocks.map((b, i) => ({ b, i })).filter(({ b }) => !(b.date && b.date < todayISO()) && (view === "week" || onToday(b, today)))
+    .sort((x, y) => mins(x.b.start) - mins(y.b.start));
+  $("slots").innerHTML = list.length ? list.map(({ b, i }) => {
+    const k = kindOf(b);
+    return `<div class="slot ${i === active ? "now" : ""}" style="--c:${color(k)}">
+      <div class="time">${fmt(b.start)}<div class="meta">→ ${fmt(b.end)}</div></div>
+      <div class="info"><div class="task">${esc(b.task)}${i === active ? '<span class="badge">NOW</span>' : ""}</div>
+        <div class="meta">${b.date ? (b.date === todayISO() ? "Sirf aaj" : "📌 " + new Date(b.date + "T00:00").toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" })) : daysText(b.days || DAYS)} · ${b.allow.length} allowed</div></div>
+      <button class="icon" title="Edit" onclick="openSlot(${i})">✎</button>
+      <button class="icon" title="Delete" onclick="delSlot(${i})">🗑</button></div>`;
+  }).join("") : `<div class="empty">${view === "today" ? "Aaj ke liye koi slot nahi." : "Abhi koi slot nahi."}<br>Upar <b>+ Slot</b> dabao.</div>`;
+}
+
+const esc = s => s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+/* ---- slot dialog ---- */
+function openSlot(i) {
+  editing = i ?? null;
+  const b = i != null ? S.cfg.blocks[i] : null;
+  form = b ? { kind: kindOf(b), days: [...(b.days || DAYS)], allow: [...b.allow] }
+           : { kind: "dsa", days: [...DAYS], allow: [...PRESETS.dsa.allow] };
+  $("slotTitle").textContent = b ? "Slot edit karo" : "Naya slot";
+  $("fTask").value = b ? b.task : PRESETS.dsa.name;
+  $("fStart").value = b ? b.start : "";
+  $("fEnd").value = b ? b.end : "";
+  drawForm(); $("slotDlg").showModal();
+}
+
+function drawForm() {
+  $("presets").innerHTML = Object.entries(PRESETS).map(([k, p]) =>
+    `<button class="chip ${form.kind === k ? "on" : ""}" style="--c:${color(k)}" onclick="pickPreset('${k}')">${p.label}</button>`).join("");
+  $("days").innerHTML = DAYS.map((d, i) =>
+    `<button class="chip day ${form.days.includes(d) ? "on" : ""}" onclick="toggleDay('${d}')">${DAY_SHORT[i]}</button>`).join("");
+  const box = $("allowTags"), input = $("allowIn");
+  box.querySelectorAll(".tag").forEach(t => t.remove());
+  form.allow.forEach((a, i) => {
+    const t = document.createElement("span"); t.className = "tag";
+    t.innerHTML = `${esc(a)}<button onclick="form.allow.splice(${i},1); drawForm()">×</button>`;
+    box.insertBefore(t, input);
+  });
+}
+
+function pickPreset(k) {
+  const prevName = PRESETS[form.kind]?.name;
+  if (!$("fTask").value || $("fTask").value === prevName) $("fTask").value = PRESETS[k].name;
+  form.kind = k; form.allow = [...PRESETS[k].allow]; drawForm();
+}
+function toggleDay(d) { form.days = form.days.includes(d) ? form.days.filter(x => x !== d) : [...form.days, d]; drawForm(); }
+document.querySelectorAll("[data-q]").forEach(btn => btn.onclick = () => {
+  form.days = { all: [...DAYS], wk: DAYS.slice(0, 5), we: DAYS.slice(5) }[btn.dataset.q]; drawForm();
+});
+$("allowIn").addEventListener("keydown", e => {
+  if ((e.key === "Enter" || e.key === ",") && e.target.value.trim()) {
+    e.preventDefault(); form.allow.push(e.target.value.trim().toLowerCase()); e.target.value = ""; drawForm();
+  }
+});
+
+$("saveSlot").onclick = async () => {
+  const task = $("fTask").value.trim(), start = $("fStart").value, end = $("fEnd").value;
+  if (!task) return toast("Naam to do 🙂", true);
+  if (!start || !end || start >= end) return toast("Time sahi do — start, end se pehle hona chahiye", true);
+  if (!form.days.length) return toast("Kam se kam ek din chuno", true);
+  const clash = S.cfg.blocks.find((b, i) => i !== editing && b.start < end && start < b.end && (b.days || DAYS).some(d => form.days.includes(d)));
+  if (clash) return toast(`"${clash.task}" se time clash ho raha hai`, true);
+  const blocks = [...S.cfg.blocks];
+  const nb = { days: DAYS.filter(d => form.days.includes(d)), start, end, task, kind: form.kind, allow: form.allow };
+  editing != null ? blocks[editing] = nb : blocks.push(nb);
+  if (await api("/api/blocks", { blocks })) { $("slotDlg").close(); toast("Saved ✅"); }
+};
+
+async function delSlot(i) {
+  if (!confirm(`"${S.cfg.blocks[i].task}" delete karna hai?`)) return;
+  if (await api("/api/blocks", { blocks: S.cfg.blocks.filter((_, j) => j !== i) })) toast("Deleted");
+}
+
+/* ---- lists ---- */
+$("listsBtn").onclick = () => {
+  $("lDist").value = S.cfg.distractions.join(", ");
+  $("lNever").value = (S.cfg.never_allowed || []).join(", ");
+  $("lSmart").checked = S.cfg.smart_mode !== false;
+  $("listDlg").showModal();
+};
+$("saveLists").onclick = async () => {
+  const split = s => s.split(",").map(x => x.trim().toLowerCase()).filter(Boolean);
+  if (await api("/api/lists", { distractions: split($("lDist").value), never_allowed: split($("lNever").value), smart_mode: $("lSmart").checked })) {
+    $("listDlg").close(); toast("Lists saved ✅");
+  }
+};
+
+/* ---- guard ---- */
+$("toggle").onclick = async () => { if (await api("/api/guard", { on: !S.guard })) toast(S.guard ? "Guard ON 🔒" : "Guard OFF"); };
+$("testBtn").onclick = async () => {
+  if (await api("/api/test", {})) toast("Test chalu! YouTube ya Notepad kholke dekho 👀");
+};
+let breakEnd = 0;
+function tickTimer() {
+  const t = $("timer"); if (!t || !breakEnd) return;
+  const s = Math.max(0, Math.round((breakEnd - Date.now()) / 1000));
+  t.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+  if (s === 0) api("/api/state");
+}
+setInterval(tickTimer, 1000);
+
+$("brkBtn").onclick = () => {
+  if (breakEnd) return toast("Break pehle se chal raha hai ☕");
+  $("brkOpts").innerHTML = S.break_options.map(m =>
+    `<button class="chip big-opt" onclick="takeBreak(${m})">${m}<div style="font-size:12px; font-weight:500; color:var(--muted)">min</div></button>`).join("");
+  $("brkDlg").showModal();
+};
+async function takeBreak(m) {
+  if (await api("/api/break", { minutes: m })) { $("brkDlg").close(); toast(`${m} min ka break. Enjoy ☕`); }
+}
+$("vToday").onclick = () => { view = "today"; $("vToday").classList.add("on"); $("vWeek").classList.remove("on"); render(); };
+$("vWeek").onclick = () => { view = "week"; $("vWeek").classList.add("on"); $("vToday").classList.remove("on"); render(); };
+$("addBtn").onclick = () => openSlot();
+
+/* =================== progress: tabs, tasks, goals, stats =================== */
+let tab = "aaj", range = 7, statsData = null, taskForm = {};
+const hm = m => m >= 60 ? `${Math.floor(m / 60)}h ${m % 60 ? (m % 60) + "m" : ""}` : `${m}m`;
+const CAT = { focus: ["var(--s-focus)", "Focus"], distraction: ["var(--s-dist)", "Distraction"], offtask: ["#8b92a5", "Off-task"] };
+
+function goTab(name) {
+  tab = name;
+  document.querySelectorAll("#tabs button").forEach(x => x.classList.toggle("on", x.dataset.tab === name));
+  document.querySelectorAll(".tab").forEach(t => t.hidden = t.id !== "tab-" + name);
+  if (name === "stats") loadStats();
+  if (name === "ai") loadChat();
+}
+document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => goTab(b.dataset.tab));
+
+/* ---- AI assistant ---- */
+let chatHist = [], aiBusy = false;
+async function loadChat() {
+  try { chatHist = (await (await fetch("/api/assistant")).json()).history; } catch { return; }
+  drawChat();
+}
+function drawChat(pending) {
+  const lastUndo = chatHist.map(m => m.role === "assistant" && m.undo).lastIndexOf(true);
+  const html = chatHist.map((m, i) => m.role === "user"
+    ? `<div class="msg user">${esc(m.content)}${m.source === "phone" ? '<div class="src">📱 phone se</div>' : ""}</div>`
+    : `<div class="msg ai">${esc(m.content)}${m.done?.length ? `<div class="done">${m.done.map(d => `<div>${esc(d)}</div>`).join("")}</div>` : ""}${i === lastUndo ? `<button class="undo" onclick="aiUndo()">↩️ Undo</button>` : ""}</div>`).join("");
+  $("chat").innerHTML = (html || `<div class="msg ai">Namaste! 👋 Main tumhara focus assistant hoon. Bas bolo aaj kya karna hai — main tasks, goals aur time slots khud bana dunga.\n\nJaise: "aaj 3 leetcode karne hai aur 6 se 8 Spring Boot"</div>`)
+    + (pending ? `<div class="msg user">${esc(pending)}</div><div class="msg ai typing">Soch raha hoon… 🤔</div>` : "");
+  $("sugg").hidden = chatHist.length > 0 || !!pending;
+  $("chat").scrollTop = $("chat").scrollHeight;
+}
+async function aiSend(text) {
+  text = (text ?? $("aiIn").value).trim();
+  if (!text || aiBusy) return;
+  aiBusy = true; $("aiIn").value = ""; drawChat(text);
+  try {
+    const r = await fetch("/api/assistant", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ message: text }) });
+    const data = await r.json();
+    if (!r.ok) { toast(data.error || "AI fail hua", true); drawChat(); $("aiIn").value = text; }
+    else { chatHist = data.history; drawChat(); api("/api/state"); }
+  } catch { toast("App disconnected", true); drawChat(); }
+  aiBusy = false;
+}
+async function aiUndo() {
+  const r = await fetch("/api/assistant_undo", { method: "POST" });
+  const data = await r.json();
+  if (!r.ok) return toast(data.error, true);
+  chatHist = data.history; drawChat(); api("/api/state"); toast("Undo ho gaya ↩️");
+}
+$("aiSend").onclick = () => aiSend();
+$("aiIn").addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); aiSend(); } });
+$("aiIn").addEventListener("input", e => { e.target.style.height = "auto"; e.target.style.height = e.target.scrollHeight + "px"; });
+document.querySelectorAll("#sugg button").forEach(b => b.onclick = () => aiSend(b.textContent));
+
+// voice: browser speech recognition (Edge/Chrome), Indian English handles Hinglish well
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let rec = null;
+$("micBtn").onclick = () => {
+  if (!SR) return toast("Is browser me voice support nahi hai — type karo", true);
+  if (rec) return rec.stop();
+  rec = new SR(); rec.lang = "en-IN"; rec.interimResults = true; rec.continuous = false;
+  let finalText = "";
+  rec.onresult = e => {
+    let interim = "";
+    for (const r of e.results) r.isFinal ? finalText = r[0].transcript : interim += r[0].transcript;
+    $("aiIn").value = finalText || interim;
+  };
+  rec.onerror = e => toast(e.error === "not-allowed" ? "Mic permission do" : "Voice error: " + e.error, true);
+  rec.onend = () => { $("micBtn").classList.remove("rec"); rec = null; if (finalText) aiSend(finalText); };
+  $("micBtn").classList.add("rec"); rec.start();
+};
+document.querySelectorAll("#rangeSeg button").forEach(b => b.onclick = () => {
+  range = +b.dataset.days;
+  document.querySelectorAll("#rangeSeg button").forEach(x => x.classList.toggle("on", x === b));
+  loadStats();
+});
+
+function tile(k, v, d = "") { return `<div class="tile"><div class="k">${k}</div><div class="v">${v}</div><div class="d">${d}</div></div>`; }
+
+function renderProgress() {
+  const d = S.day, target = S.daily_focus_target_h * 60;
+  $("todayTiles").innerHTML =
+    tile("🎯 Focus aaj", hm(d.focus_min), `target ${hm(target)} · ${Math.min(100, Math.round(d.focus_min / target * 100))}%`) +
+    tile("📵 Distraction", `${d.distraction_min}<small> min</small>`, d.distraction_min < 15 ? "Reels-free day chal raha hai 🔥" : "Kam karo 😬") +
+    tile("✅ Tasks", `${d.tasks_done}<small>/${d.tasks_total}</small>`, d.tasks_total ? `${Math.round(d.tasks_done / d.tasks_total * 100)}% complete` : "Koi task nahi") +
+    tile("💪 Bache", `${d.resisted}<small>/${d.blocks}</small>`, "block pe 'wapas kaam' dabaya");
+
+  // tasks
+  const goalName = id => S.goals.find(g => g.id === id);
+  $("taskList").innerHTML = S.tasks.length ? S.tasks.map(t => {
+    const g = goalName(t.goal_id);
+    return `<div class="task ${t.done ? "done" : ""}">
+      <button class="check" onclick="api('/api/toggle', {id:'${t.id}'})">✓</button>
+      <div class="info" style="flex:1; min-width:0"><span class="tname">${esc(t.title)}</span>${t.repeat === "daily" ? '<span class="pill">🔁 roz</span>' : ""}
+        ${g ? `<div class="meta" style="color:var(--muted); font-size:13px">${g.emoji || "🎯"} ${esc(g.title)} · +${t.amount ?? 1} ${esc(g.unit || "")}</div>` : ""}</div>
+      <button class="icon" title="Edit" onclick="openTask('${t.id}')">✎</button></div>`;
+  }).join("") : `<div class="empty">Aaj ke liye koi task nahi.<br>Goals tab me goal banao, phir yahan <b>+ Task</b> se roz ke kaam jodo.</div>`;
+
+  // goals
+  $("goalList").innerHTML = S.goals.length ? S.goals.map(g => {
+    const pct = Math.min(100, g.progress / g.target * 100);
+    let pace = "";
+    if (g.left === 0) pace = "🏆 Goal complete!";
+    else if (g.days_left != null && g.days_left < 0) pace = `⏰ Deadline nikal gayi — ${g.left} ${esc(g.unit || "")} baaki`;
+    else if (g.per_day_needed != null) pace = `Roz <b>${g.per_day_needed}</b> ${esc(g.unit || "")} chahiye · ${g.days_left} din baaki`;
+    return `<div class="goal">
+      <div class="top"><div class="emo">${esc(g.emoji || "🎯")}</div>
+        <div style="flex:1; min-width:0"><div class="gt">${esc(g.title)}</div>
+        <div class="num"><b>${g.progress}</b> / ${g.target} ${esc(g.unit || "")}</div></div>
+        <button class="icon" title="Edit" onclick="openGoal('${g.id}')">✎</button></div>
+      <div class="bar"><div style="width:${pct}%"></div></div>
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px">
+        <div class="pace">${pace}</div>
+        <div class="adj"><button onclick="api('/api/goal_adjust',{id:'${g.id}',delta:-1})">−</button><button onclick="api('/api/goal_adjust',{id:'${g.id}',delta:1})">+1</button></div>
+      </div></div>`;
+  }).join("") : `<div class="empty" style="grid-column:1/-1">Abhi koi goal nahi.<br>Jaise: <b>🧠 LeetCode 300 questions</b> by 31 Dec, <b>🌱 Spring Boot 20 chapters</b>.</div>`;
+}
+
+/* ---- task dialog ---- */
+function openTask(id) {
+  const t = id ? S.tasks.find(x => x.id === id) : null;
+  taskForm = { id: t?.id, repeat: t?.repeat === "daily" ? "daily" : null };
+  $("taskTitle").textContent = t ? "Task edit karo" : "Naya task";
+  $("tName").value = t?.title || "";
+  $("tAmount").value = t?.amount ?? 1;
+  $("tGoal").innerHTML = `<option value="">— koi goal nahi —</option>` +
+    S.goals.map(g => `<option value="${g.id}" ${t?.goal_id === g.id ? "selected" : ""}>${esc(g.emoji || "🎯")} ${esc(g.title)}</option>`).join("");
+  $("tDelete").hidden = !t;
+  drawRepeat(); $("taskDlg").showModal(); $("tName").focus();
+}
+function drawRepeat() {
+  $("tOnce").classList.toggle("on", taskForm.repeat !== "daily");
+  $("tDaily").classList.toggle("on", taskForm.repeat === "daily");
+}
+$("tOnce").onclick = () => { taskForm.repeat = null; drawRepeat(); };
+$("tDaily").onclick = () => { taskForm.repeat = "daily"; drawRepeat(); };
+$("saveTask").onclick = async () => {
+  const task = { id: taskForm.id, title: $("tName").value.trim(), goal_id: $("tGoal").value || null,
+                 amount: Math.max(0, +$("tAmount").value || 0), repeat: taskForm.repeat };
+  if (await api("/api/task", { task })) { $("taskDlg").close(); toast("Task saved ✅"); }
+};
+$("tDelete").onclick = async () => {
+  if (confirm("Ye task delete karna hai?") && await api("/api/task_delete", { id: taskForm.id })) $("taskDlg").close();
+};
+
+/* ---- goal dialog ---- */
+let goalEditing = null;
+function openGoal(id) {
+  const g = id ? S.goals.find(x => x.id === id) : null;
+  goalEditing = g?.id || null;
+  $("goalTitle").textContent = g ? "Goal edit karo" : "Naya goal";
+  $("gEmoji").value = g?.emoji || "🎯";
+  $("gName").value = g?.title || "";
+  $("gTarget").value = g?.target || "";
+  $("gUnit").value = g?.unit || "";
+  $("gDeadline").value = g?.deadline || "";
+  $("gDelete").hidden = !g;
+  $("goalDlg").showModal(); $("gName").focus();
+}
+$("saveGoal").onclick = async () => {
+  const goal = { id: goalEditing, emoji: $("gEmoji").value.trim() || "🎯", title: $("gName").value.trim(),
+                 target: +$("gTarget").value, unit: $("gUnit").value.trim(), deadline: $("gDeadline").value || null };
+  if (await api("/api/goal", { goal })) { $("goalDlg").close(); toast("Goal saved 🎯"); }
+};
+$("gDelete").onclick = async () => {
+  if (confirm("Ye goal delete karna hai? (Tasks rahenge, bas goal se unlink ho jayenge)") && await api("/api/goal_delete", { id: goalEditing })) $("goalDlg").close();
+};
+
+$("targetBtn").onclick = async () => {
+  const v = prompt("Roz kitne ghante focus karna hai? (e.g. 4)", S.daily_focus_target_h);
+  if (v && await api("/api/settings", { daily_focus_target_h: +v })) toast("Target saved ⏱");
+};
+
+function openPhone() {
+  const p = S.phone;
+  $("pAddr").textContent = `${p.ip}:${p.port}`;
+  $("pCode").textContent = p.code;
+  $("pStatus").textContent = p.last_sync_min == null ? "Phone ne aaj abhi tak sync nahi kiya." : `✅ Phone ne ${p.last_sync_min} min pehle sync kiya.`;
+  $("phoneDlg").showModal();
+}
+
+/* ---- stats ---- */
+async function loadStats() {
+  try { statsData = await (await fetch(`/api/stats?days=${range}`)).json(); } catch { return; }
+  renderStats();
+}
+
+function renderStats() {
+  const ser = statsData.series, tracked = ser.filter(s => s.tracked);
+  const n = Math.max(1, tracked.length), target = S.daily_focus_target_h * 60;
+  const totFocus = ser.reduce((a, s) => a + s.focus_min, 0), totDist = ser.reduce((a, s) => a + s.distraction_min, 0);
+  const done = ser.reduce((a, s) => a + s.tasks_done, 0), total = ser.reduce((a, s) => a + s.tasks_total, 0);
+  const hitDays = tracked.filter(s => s.focus_min >= target).length;
+  $("statTiles").innerHTML =
+    tile("⏱ Avg focus / din", hm(Math.round(totFocus / n)), `${hitDays}/${tracked.length} din target hit`) +
+    tile("🔥 Reels-free streak", `${statsData.reels_free_streak}<small> din</small>`, `< ${statsData.reels_free_limit_min} min distraction / din`) +
+    tile("📵 Distraction total", hm(totDist), `avg ${Math.round(totDist / n)} min / din`) +
+    tile("✅ Tasks", `${done}<small>/${total}</small>`, total ? `${Math.round(done / total * 100)}% complete` : "—");
+
+  const lbl = s => { const d = new Date(s.date + "T00:00"); return s.date === ser[ser.length - 1].date ? "Aaj" : range <= 7 ? d.toLocaleDateString("en-IN", { weekday: "short" }) : String(d.getDate()); };
+  const long = s => new Date(s.date + "T00:00").toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" });
+
+  barChart($("chFocus"), ser.map(s => ({ label: lbl(s), value: s.focus_min / 60,
+    tip: `${long(s)}<br><b>${hm(s.focus_min)}</b> focus${s.offtask_min ? ` · ${s.offtask_min}m off-task` : ""}` })),
+    { color: "var(--s-focus)", target: S.daily_focus_target_h, fmt: v => v.toFixed(1) + "h" });
+  $("focusMeta").textContent = `dashed line = ${S.daily_focus_target_h}h target`;
+
+  barChart($("chDist"), ser.map(s => ({ label: lbl(s), value: s.distraction_min,
+    tip: `${long(s)}<br><b>${s.distraction_min} min</b> distraction${s.phone_distraction_min ? ` (📱 ${s.phone_distraction_min}m)` : ""}` })),
+    { color: "var(--s-dist)", target: statsData.reels_free_limit_min, fmt: v => Math.round(v) + "m" });
+  $("distMeta").textContent = `dashed line = ${statsData.reels_free_limit_min} min (reels-free limit) · kam = better`;
+
+  barChart($("chTasks"), ser.map(s => ({ label: lbl(s), value: s.tasks_done, total: s.tasks_total,
+    tip: `${long(s)}<br><b>${s.tasks_done}/${s.tasks_total}</b> tasks` })),
+    { color: "var(--s-task)", fmt: v => String(Math.round(v)) });
+  $("taskMeta").innerHTML = `<span class="legend" style="margin:0"><span><i style="background:var(--s-task)"></i>done</span><span><i style="background:var(--s-ghost)"></i>planned</span></span>`;
+
+  const apps = ser[ser.length - 1].top_apps, max = Math.max(1, ...apps.map(a => a[2]));
+  $("topApps").innerHTML = apps.length ? apps.map(([cat, app, m]) =>
+    `<div class="approw"><span class="an">${esc(app)}</span><span class="ab"><div style="width:${m / max * 100}%; background:${CAT[cat][0]}"></div></span><span class="am">${hm(m)}</span></div>`).join("")
+    + `<div class="legend">${Object.values(CAT).map(([c, l]) => `<span><i style="background:${c}"></i>${l}</span>`).join("")}</div>`
+    : `<div class="empty" style="padding:20px">Aaj ka data abhi aa raha hai — guard ON rakho, har 30 sec me update hota hai.</div>`;
+}
+
+function barChart(el, data, { color, target, fmt }) {
+  const W = 720, H = 200, L = 48, R = 8, T = 18, B = 28, iw = W - L - R, ih = H - T - B;
+  const rawMax = Math.max(target || 0, ...data.map(d => Math.max(d.value, d.total || 0)), 0.001);
+  const step = niceStep(rawMax / 3), max = Math.ceil(rawMax / step) * step;
+  const y = v => T + ih - v / max * ih, band = iw / data.length, bw = Math.min(28, band * 0.62);
+  const bar = (x, v, fill) => {
+    const h = Math.max(0, v / max * ih); if (h < 0.5) return "";
+    const r = Math.min(4, h, bw / 2), y0 = T + ih;
+    return `<path class="bar-m" fill="${fill}" d="M${x},${y0} V${y0 - h + r} Q${x},${y0 - h} ${x + r},${y0 - h} H${x + bw - r} Q${x + bw},${y0 - h} ${x + bw},${y0 - h + r} V${y0} Z"/>`;
+  };
+  let s = "";
+  for (let v = 0; v <= max + 1e-9; v += step) s += `<line class="grid" x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}"/><text class="axis" x="${L - 6}" y="${y(v) + 4}" text-anchor="end">${fmt(v)}</text>`;
+  s += `<line class="base" x1="${L}" x2="${W - R}" y1="${T + ih}" y2="${T + ih}"/>`;
+  const every = data.length > 14 ? 3 : 1;
+  data.forEach((d, i) => {
+    const x = L + i * band + (band - bw) / 2;
+    if (d.total) s += bar(x, d.total, "var(--s-ghost)");
+    s += bar(x, d.value, color);
+    if ((data.length - 1 - i) % every === 0) s += `<text class="axis" x="${x + bw / 2}" y="${H - 6}" text-anchor="middle">${esc(d.label)}</text>`;
+    s += `<rect class="hit" x="${L + i * band}" y="${T}" width="${band}" height="${ih}" data-i="${i}"/>`;
+  });
+  if (target) s += `<line x1="${L}" x2="${W - R}" y1="${y(target)}" y2="${y(target)}" stroke="#c3c2b7" stroke-width="1.5" stroke-dasharray="5 4" opacity=".7"/>`;
+  const last = data[data.length - 1];  // direct label only on today's bar
+  if (last.value > 0) s += `<text x="${L + (data.length - 1) * band + band / 2}" y="${y(last.value) - 6}" text-anchor="middle" fill="var(--text)" font-size="15" font-weight="600">${fmt(last.value)}</text>`;
+  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img">${s}</svg>`;
+  el.querySelectorAll(".hit").forEach(h => {
+    h.onmousemove = e => showTip(e, data[+h.dataset.i].tip);
+    h.onmouseleave = hideTip;
+  });
+}
+function niceStep(raw) {
+  const p = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / p;
+  return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * p;
+}
+function showTip(e, html) {
+  const t = $("tip"); t.innerHTML = html; t.hidden = false;
+  const x = Math.min(e.clientX + 14, innerWidth - t.offsetWidth - 8);
+  t.style.left = x + "px"; t.style.top = (e.clientY - t.offsetHeight - 10) + "px";
+}
+function hideTip() { $("tip").hidden = true; }
+
+api("/api/state");
+setInterval(() => api("/api/state"), 5000);
+setInterval(() => { if (tab === "stats" && $("tip").hidden) loadStats(); }, 30000);
+</script>
+</body>
+</html>
