@@ -1,5 +1,9 @@
 # Agent setup playbook — Interview Copilot
 
+> **Developers / new Claude sessions:** for full project context (architecture, file map,
+> data flow, history and gotchas) read **[ARCHITECTURE.md](ARCHITECTURE.md)** first. This
+> file below is the *setup* playbook for a non-expert user installing the app.
+
 You are helping a non-expert user set up and run this app on THEIR machine. Be friendly,
 go one step at a time, and never assume prior knowledge. This file is also the setup
 instruction source for Codex and other agents (see AGENTS.md, which points here).

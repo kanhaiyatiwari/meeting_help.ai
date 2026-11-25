@@ -44,7 +44,7 @@
   .a pre { background: #f3f4f6; border: 1px solid rgba(0,0,0,0.1); border-radius: 6px; padding: 10px; overflow:auto; white-space: pre; font-size: 14px; }
   #transcript { font-size: 12px; opacity: .6; padding: 4px 12px; max-height: 60px; overflow:auto; border-top: 1px solid rgba(0,0,0,0.1); }
   .remote { color: #1d4ed8; } .me { color: #15803d; } .partial { opacity: .55; }
-  .hint { padding: 12px; font-size: 13px; opacity: .55; }
+  .hint { padding: 12px; font-size: 13px; opacity: .68; }
   #inputbar { display:flex; gap:6px; padding:8px 10px; border-top:1px solid rgba(0,0,0,0.1); }
   #typed { flex:1; -webkit-app-region:no-drag; background:#fff; border:1px solid rgba(0,0,0,0.2); color:#111; padding:9px 11px; border-radius:7px; font-size:14px; }
   .s-in, .s-ta { background:#fff; border:1px solid rgba(0,0,0,0.2); color:#111; border-radius:7px; padding:9px 11px; font-size:14px; width:100%; }
@@ -106,8 +106,10 @@
     <textarea id="s_topics" placeholder="Topics likely to be asked (e.g. system design, concurrency, REST APIs, DSA)" class="s-ta"></textarea>
     <textarea id="s_bg" placeholder="Your background / key projects / experience (short — used for behavioral answers)" class="s-ta" style="height:90px"></textarea>
     <textarea id="s_extra" placeholder="Extra instructions (e.g. keep answers short, prefer Java examples, mention my fintech experience)" class="s-ta"></textarea>
-    <div style="display:flex; gap:8px; align-items:center;">
+    <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
       <button id="setupSave" class="btn primary">Save &amp; close</button>
+      <button id="setupBack" class="btn">← Back</button>
+      <button id="setupPreset" class="btn" title="Fill stack/topics for a full-stack fresher round">⚡ Fill: Full-Stack round</button>
       <span id="setupStatus" style="font-size:12px; opacity:.7;"></span>
     </div>
   </div>
@@ -310,7 +312,7 @@ async function startChannel(label, cls, stream, key) {
   const node = new AudioWorkletNode(actx, 'pcm-worklet');
   src.connect(node);
   const url = 'wss://api.deepgram.com/v1/listen?model=nova-3&encoding=linear16&sample_rate=16000'
-    + '&channels=1&interim_results=true&endpointing=400&smart_format=true&language=multi';
+    + '&channels=1&interim_results=true&endpointing=400&smart_format=true&language=en';
   const ws = new WebSocket(url, ['token', key]);
   let partialEl = null;
   let qbuf = '';          // collect question fragments
@@ -425,12 +427,21 @@ window.api.onRemoteCmd((c) => {
 });
 
 // Show the phone URL when 📱 Phone is clicked.
+// Restore the answer view (used by the Back buttons in Phone / info screens).
+function restoreAnswers() {
+  toggleSetup(false);
+  if (activeId && store[activeId]) selectQ(activeId);
+  else answerEl.innerHTML = '<div class="hint">Yahan selected question ka answer stream hoga.</div>';
+}
+window.__restoreAnswers = restoreAnswers;
+
 document.getElementById('phone').onclick = async () => {
+  toggleSetup(false); // in case Setup was open, show the columns
   const info = await window.api.getRemoteInfo();
   const body = document.getElementById('answer');
-  activeId = null;
   for (const k in store) store[k].el.classList.remove('active');
-  body.innerHTML = '<b>Phone remote</b> — ek baar phone par save/bookmark karo, token ab fixed hai.<br><br>'
+  body.innerHTML = '<button class="btn primary" onclick="window.__restoreAnswers()" style="margin-bottom:10px">← Back to answers</button><br>'
+    + '<b>Phone remote</b> — ek baar phone par save/bookmark karo, token ab fixed hai.<br><br>'
     + '1) Normal (IP based):<br><code style="font-size:15px">' + info.url + '</code><br><br>'
     + '2) IP badal jaye to try karo (naam based):<br><code style="font-size:15px">' + info.hostUrl + '</code><br><br>'
     + '<span style="opacity:.6">Same Wi-Fi zaroori. Port: ' + info.port + ' · Token (fixed): ' + info.token + '</span>';
@@ -459,6 +470,18 @@ window.api.onHotkeyScreenshot(doScreenshot);
 loadSetup();
 document.getElementById('setupBtn').addEventListener('click', () => toggleSetup());
 document.getElementById('setupSave').addEventListener('click', () => { saveSetup(); document.getElementById('setupStatus').textContent = '✓ saved'; setTimeout(() => toggleSetup(false), 500); });
+document.getElementById('setupBack').addEventListener('click', () => { saveSetup(); toggleSetup(false); });
+// One-click preset for a full-stack fresher interview (HTML/CSS/JS/React/Redux/Java/Spring/SQL/DSA).
+document.getElementById('setupPreset').addEventListener('click', () => {
+  const set = (id, v) => { const el = document.getElementById(id); if (!el.value.trim()) el.value = v; };
+  set('s_role', 'Full Stack Engineer (0-2 yrs, fresher)');
+  // These are overwritten so the round's skills are always complete:
+  document.getElementById('s_stack').value = 'Core Java, OOP, Spring / Spring Boot, SQL, HTML, CSS, JavaScript, React, Redux, DSA';
+  document.getElementById('s_topics').value = 'Java basics (JDK/JRE/JVM, String immutability, collections, exceptions, Java 8 streams/lambda), OOP 4 pillars (abstract class vs interface, overloading vs overriding), DSA & problem solving (arrays, strings, two-sum, binary search, HashMap patterns, reverse linked list, Big-O), JavaScript (var/let/const, ==/===, closures, hoisting, promises/async-await, map/filter/reduce), React (components, props vs state, hooks useState/useEffect, virtual DOM, keys, controlled inputs), Redux (store/action/reducer/dispatch flow, Redux Toolkit), SQL (joins, WHERE vs HAVING, group by, primary/foreign keys, 2nd highest salary, normalization, indexes), Spring (DI/IoC, @RestController/@Service/@Repository/@Autowired, REST APIs & status codes, Spring Data JPA, layered architecture), HTML/CSS (semantic tags, box model, flexbox vs grid, position, responsive/media queries)';
+  set('s_extra', 'Candidate is a fresher (0-2 yrs). Keep every answer SHORT, simple and interview-ready to say out loud. Explain in easy words, like a real person. Give code ONLY when the question asks to implement/write code; otherwise explain the concept. Prefer Java for backend examples and React for frontend examples.');
+  saveSetup();
+  document.getElementById('setupStatus').textContent = '✓ Full-stack round filled & saved';
+});
 SETUP_FIELDS.forEach(id => document.getElementById(id).addEventListener('input', saveSetup));
 </script>
 </body>
