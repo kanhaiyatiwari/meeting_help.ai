@@ -1,0 +1,20 @@
+# Minimal Supabase CLI config for this project's Edge Functions.
+project_id = "interview-copilot"
+
+# Both functions require a logged-in user's JWT (Supabase checks it before our code runs).
+[functions.ask]
+verify_jwt = true
+
+[functions.stt-token]
+verify_jwt = true
+
+[functions.usage]
+verify_jwt = true
+
+# Buy the 12-hour pack (logged-in users only).
+[functions.checkout]
+verify_jwt = true
+
+# Called by Razorpay (no Supabase login); secured by the Razorpay signature instead.
+[functions.razorpay-webhook]
+verify_jwt = false

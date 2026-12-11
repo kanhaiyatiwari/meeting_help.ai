@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 112" fill="none">
+  <defs>
+    <linearGradient id="tbBubble" x1="10" y1="100" x2="104" y2="16" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#8B3DF5"/>
+      <stop offset=".55" stop-color="#4F6BF5"/>
+      <stop offset="1" stop-color="#18C8FF"/>
+    </linearGradient>
+  </defs>
+  <!-- spark lines -->
+  <path d="M83 8l-3 10M97 15l-7 6M104 29l-9 2" stroke="#18BFFF" stroke-width="5" stroke-linecap="round"/>
+  <!-- bubble + tail -->
+  <path d="M60 24c26 0 44 15 44 36s-18 34-44 34c-6 0-12-1-17-2l-17 10c-2 1-4-1-3-3l5-14C18 79 14 70 14 60c0-21 20-36 46-36z" fill="url(#tbBubble)"/>
+  <!-- headphone cups -->
+  <rect x="5" y="46" width="17" height="28" rx="8.5" fill="#4B2BB8"/>
+  <rect x="98" y="46" width="17" height="28" rx="8.5" fill="#4B2BB8"/>
+  <!-- face screen -->
+  <rect x="27" y="38" width="66" height="44" rx="21" fill="#fff"/>
+  <!-- eyes -->
+  <path d="M40 59q6-7 12 0M68 59q6-7 12 0" stroke="#1B1740" stroke-width="3.6" stroke-linecap="round"/>
+  <!-- blush -->
+  <circle cx="40" cy="68" r="4" fill="#C9B8FF" opacity=".8"/>
+  <circle cx="80" cy="68" r="4" fill="#C9B8FF" opacity=".8"/>
+  <!-- smile -->
+  <path d="M53 67h14q-1 8-7 8t-7-8z" fill="#1B1740"/>
+  <!-- mic -->
+  <path d="M106 72q-2 15-24 16" stroke="#3B2A9E" stroke-width="4" stroke-linecap="round"/>
+  <rect x="68" y="83" width="16" height="9" rx="4.5" fill="#3B2A9E"/>
+</svg>

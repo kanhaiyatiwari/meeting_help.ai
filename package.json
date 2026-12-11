@@ -1,15 +1,62 @@
 {
   "name": "meeting-help-ai",
-  "version": "0.0.1",
-  "description": "Phase 0: audio capture -> streaming STT -> latency check",
+  "version": "0.1.0",
+  "description": "TalkBini - live interview copilot",
   "main": "main.js",
   "scripts": {
-    "start": "electron ."
+    "start": "electron .",
+    "dist": "node scripts/write-app-config.js && electron-builder --win nsis",
+    "icon": "electron scripts/make-icon.js"
   },
   "devDependencies": {
-    "electron": "^38.8.6"
+    "electron": "^38.8.6",
+    "electron-builder": "^26.18.0"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "^0.131.0"
+    "@anthropic-ai/sdk": "^0.131.0",
+    "@supabase/supabase-js": "^2.120.0"
+  },
+  "productName": "TalkBini",
+  "author": "TalkBini",
+  "build": {
+    "appId": "app.talkbini.desktop",
+    "productName": "TalkBini",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "auth.js",
+      "cloud.js",
+      "llm.js",
+      "server.js",
+      "index.html",
+      "logo-mark.svg",
+      "phone.html",
+      "pcm-worklet.js",
+      "app-config.json",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.png"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "createDesktopShortcut": false,
+      "createStartMenuShortcut": true,
+      "shortcutName": "TalkBini",
+      "artifactName": "TalkBini-Setup-${version}.exe"
+    }
   }
 }

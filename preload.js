@@ -2,9 +2,17 @@ const { contextBridge, ipcRenderer } = require('electron');
 
 contextBridge.exposeInMainWorld('api', {
   getKey: () => ipcRenderer.invoke('get-key'),
+  getSttAuth: () => ipcRenderer.invoke('get-stt-auth'),
+  usageStart: () => ipcRenderer.invoke('usage-start'),
+  usageStop: () => ipcRenderer.invoke('usage-stop'),
+  onUsageUpdate: (cb) => ipcRenderer.on('usage-update', (_e, d) => cb(d)),
   hasLlm: () => ipcRenderer.invoke('has-llm'),
   setCaptureHidden: (hidden) => ipcRenderer.invoke('set-capture-hidden', hidden),
   setSkipTaskbar: (skip) => ipcRenderer.invoke('set-skip-taskbar', skip),
+  getStartWithWindows: () => ipcRenderer.invoke('get-start-with-windows'),
+  setStartWithWindows: (on) => ipcRenderer.invoke('set-start-with-windows', on),
+  getHotkeysBlocked: () => ipcRenderer.invoke('get-hotkeys-blocked'),
+  onHotkeysBlocked: (cb) => ipcRenderer.on('hotkeys-blocked', (_e, keys) => cb(keys)),
   setOpacity: (v) => ipcRenderer.invoke('set-opacity', v),
   ask: (payload) => ipcRenderer.invoke('ask', payload),
   captureScreen: () => ipcRenderer.invoke('capture-screen'),
@@ -16,6 +24,20 @@ contextBridge.exposeInMainWorld('api', {
   setClickThrough: (v) => ipcRenderer.invoke('set-clickthrough', v),
   onClickThrough: (cb) => ipcRenderer.on('ct', (_e, v) => cb(v)),
   quitApp: () => ipcRenderer.invoke('quit-app'),
+  hideWindow: () => ipcRenderer.invoke('hide-window'),
   minimize: () => ipcRenderer.invoke('win-minimize'),
   maximize: () => ipcRenderer.invoke('win-maximize'),
+  billing: {
+    list: () => ipcRenderer.invoke('billing-list'),
+    buy: () => ipcRenderer.invoke('billing-buy'),
+    receipt: (row) => ipcRenderer.invoke('billing-receipt', row),
+  },
+  auth: {
+    state: () => ipcRenderer.invoke('auth-state'),
+    signIn: (email, password) => ipcRenderer.invoke('auth-signin', { email, password }),
+    signUp: (email, password) => ipcRenderer.invoke('auth-signup', { email, password }),
+    google: () => ipcRenderer.invoke('auth-google'),
+    signOut: () => ipcRenderer.invoke('auth-signout'),
+    reset: (email) => ipcRenderer.invoke('auth-reset', { email }),
+  },
 });

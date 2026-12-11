@@ -2,83 +2,308 @@
 <html>
 <head>
 <meta charset="utf-8" />
-<title>Copilot</title>
+<title>TalkBini</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 <style>
-  :root { color-scheme: light; }
-  * { box-sizing: border-box; }
-  html, body { margin: 0; height: 100%; font-family: system-ui, sans-serif; }
-  body {
-    background: rgba(255, 255, 255, 0.97);
-    color: #111317;
-    border: 1px solid rgba(0,0,0,0.18);
-    border-radius: 12px;
-    overflow: hidden;
-    display: flex;
-    flex-direction: column;
-    height: 100vh;
+  /* ---------- tokens ---------- */
+  :root {
+    color-scheme: light;
+    --bg: linear-gradient(160deg, #f6f3ff 0%, #eee9ff 45%, #e8eefe 100%);
+    --edge: rgba(109, 40, 217, .22);
+    --surface: rgba(255, 255, 255, .78);
+    --surface-2: rgba(255, 255, 255, .55);
+    --surface-solid: #ffffff;
+    --line: rgba(91, 33, 182, .12);
+    --line-2: rgba(91, 33, 182, .2);
+    --ink: #17122e;
+    --ink-2: #2f2a52;
+    --muted: #5f5b80;
+    --faint: #7c7899;
+    --accent: #6d34e6;
+    --accent-ink: #5b21b6;
+    --accent-soft: rgba(109, 52, 230, .1);
+    --accent-grad: linear-gradient(135deg, #7c3aed 0%, #5b4cf0 55%, #3b7bf5 100%);
+    --live: #16a34a;
+    --live-soft: rgba(22, 163, 74, .12);
+    --danger: #dc2626;
+    --shadow-sm: 0 1px 2px rgba(40, 20, 90, .06), 0 2px 8px -4px rgba(40, 20, 90, .12);
+    --shadow: 0 2px 4px rgba(40, 20, 90, .04), 0 12px 32px -18px rgba(60, 25, 140, .35);
+    --code-bg: #f4f1fd;
+    --r: 14px;
+    font-family: "Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif;
   }
-  #bar {
-    -webkit-app-region: drag;
-    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
-    padding: 8px 10px;
-    background: #f1f3f6;
-    border-bottom: 1px solid rgba(0,0,0,0.12);
-    font-size: 13px;
+  body.dark {
+    color-scheme: dark;
+    --bg: linear-gradient(160deg, #15121f 0%, #191530 55%, #121826 100%);
+    --edge: rgba(167, 139, 250, .22);
+    --surface: rgba(32, 27, 52, .82);
+    --surface-2: rgba(255, 255, 255, .05);
+    --surface-solid: #221d38;
+    --line: rgba(196, 181, 253, .12);
+    --line-2: rgba(196, 181, 253, .22);
+    --ink: #f1eefc;
+    --ink-2: #ddd7f5;
+    --muted: #aaa3cc;
+    --faint: #8d86b3;
+    --accent: #a78bfa;
+    --accent-ink: #c4b5fd;
+    --accent-soft: rgba(167, 139, 250, .16);
+    --live: #4ade80;
+    --live-soft: rgba(74, 222, 128, .14);
+    --danger: #f87171;
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, .3);
+    --shadow: 0 12px 32px -18px rgba(0, 0, 0, .7);
+    --code-bg: rgba(0, 0, 0, .32);
   }
-  #bar .btn, #bar label, #bar input { -webkit-app-region: no-drag; }
-  .btn { background: #e3e6ea; border: none; color: #111; padding: 6px 12px; border-radius: 6px; cursor: pointer; font-size: 13px; }
-  .btn:hover { background: #d3d7dd; }
-  .btn.primary { background: #2563eb; color: #fff; }
-  #bar .spacer { flex: 1; }
-  label { font-size: 12px; opacity: .9; display: inline-flex; align-items: center; gap: 4px; }
-  #status { font-size: 12px; opacity: .65; padding: 4px 12px; }
-  #cols { flex: 1; display: flex; min-height: 0; }
-  #left { width: 42%; border-right: 1px solid rgba(0,0,0,0.12); overflow: auto; }
-  #right { flex: 1; overflow: auto; padding: 12px 14px; }
-  .colhead { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; opacity: .55; padding: 8px 12px 4px; position: sticky; top: 0; background: #ffffff; font-weight: 600; }
-  .qitem { padding: 9px 12px; font-size: 14px; cursor: pointer; border-bottom: 1px solid rgba(0,0,0,0.08); line-height: 1.4; }
-  .qitem:hover { background: rgba(0,0,0,0.05); }
-  .qitem.active { background: rgba(37,99,235,0.14); }
-  .a { font-size: 16px; line-height: 1.6; white-space: pre-wrap; color: #111317; }
-  .a code { background: rgba(0,0,0,0.08); border-radius: 4px; padding: 1px 4px; font-size: 14px; }
-  .a pre { background: #f3f4f6; border: 1px solid rgba(0,0,0,0.1); border-radius: 6px; padding: 10px; overflow:auto; white-space: pre; font-size: 14px; }
-  #transcript { font-size: 12px; opacity: .6; padding: 4px 12px; max-height: 60px; overflow:auto; border-top: 1px solid rgba(0,0,0,0.1); }
-  .remote { color: #1d4ed8; } .me { color: #15803d; } .partial { opacity: .55; }
-  .hint { padding: 12px; font-size: 13px; opacity: .68; }
-  #inputbar { display:flex; gap:6px; padding:8px 10px; border-top:1px solid rgba(0,0,0,0.1); }
-  #typed { flex:1; -webkit-app-region:no-drag; background:#fff; border:1px solid rgba(0,0,0,0.2); color:#111; padding:9px 11px; border-radius:7px; font-size:14px; }
-  .s-in, .s-ta { background:#fff; border:1px solid rgba(0,0,0,0.2); color:#111; border-radius:7px; padding:9px 11px; font-size:14px; width:100%; }
-  .s-ta { height:60px; resize:vertical; font-family:inherit; }
-  body.dark .s-in, body.dark .s-ta { background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.15); color:#fff; }
 
-  /* ---- Dark / glassy theme (toggle) ---- */
-  body.dark { background: rgba(18,20,28,0.55); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); color:#f0f2f8; border:1px solid rgba(255,255,255,0.12); }
-  body.dark #bar { background: rgba(255,255,255,0.04); border-bottom:1px solid rgba(255,255,255,0.08); }
-  body.dark .btn { background: rgba(255,255,255,0.12); color:#fff; }
-  body.dark .btn:hover { background: rgba(255,255,255,0.22); }
-  body.dark .btn.primary { background:#3b82f6; }
-  body.dark #left { border-right:1px solid rgba(255,255,255,0.1); }
-  body.dark .colhead { background: rgba(18,20,28,0.6); }
-  body.dark .qitem { border-bottom:1px solid rgba(255,255,255,0.06); }
-  body.dark .qitem:hover { background: rgba(255,255,255,0.06); }
-  body.dark .qitem.active { background: rgba(59,130,246,0.28); }
-  body.dark .a { color:#f0f2f8; }
-  body.dark .a code { background: rgba(0,0,0,0.35); }
-  body.dark .a pre { background: rgba(0,0,0,0.4); border:1px solid rgba(255,255,255,0.1); }
-  body.dark #transcript { border-top:1px solid rgba(255,255,255,0.08); }
-  body.dark .remote { color:#9ec9ff; } body.dark .me { color:#a6e6a6; }
-  body.dark #inputbar { border-top:1px solid rgba(255,255,255,0.08); }
-  body.dark #typed { background: rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.15); color:#fff; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    background: var(--bg); color: var(--ink);
+    border: 1px solid var(--edge); border-radius: 16px; overflow: hidden;
+    display: flex; flex-direction: column; height: 100vh;
+    font-size: 14px; -webkit-font-smoothing: antialiased;
+  }
+  ::selection { background: rgba(124, 58, 237, .25); }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 8px; }
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-thumb { background: var(--line-2); border-radius: 10px; border: 3px solid transparent; background-clip: padding-box; }
+  ::-webkit-scrollbar-thumb:hover { background-color: var(--faint); }
+  ::-webkit-scrollbar-track { background: transparent; }
+  svg.i { width: 16px; height: 16px; flex: none; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* ---------- buttons ---------- */
+  .btn {
+    -webkit-app-region: no-drag;
+    display: inline-flex; align-items: center; gap: 7px; height: 34px; padding: 0 13px;
+    border-radius: 10px; border: 1px solid var(--line); background: var(--surface-solid);
+    color: var(--ink-2); font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap;
+    box-shadow: var(--shadow-sm); transition: background .15s, border-color .15s, transform .1s, opacity .15s;
+  }
+  .btn:hover { border-color: var(--line-2); background: var(--surface); }
+  .btn:active { transform: translateY(1px); }
+  .btn:disabled { opacity: .45; cursor: default; transform: none; }
+  .btn.primary { background: var(--accent-grad); color: #fff; border-color: transparent; box-shadow: 0 4px 10px -6px rgba(30, 16, 60, .55), inset 0 1px 0 rgba(255,255,255,.22); }
+  .btn.primary:hover { filter: brightness(1.06); }
+  .btn.ghost { background: transparent; box-shadow: none; border-color: transparent; color: var(--muted); }
+  .btn.ghost:hover { background: var(--accent-soft); color: var(--ink); }
+  .btn.icon { width: 34px; padding: 0; justify-content: center; }
+
+  /* ---------- header (window drag area) ---------- */
+  #head {
+    -webkit-app-region: drag;
+    display: flex; align-items: center; gap: 10px; padding: 10px 10px 8px 16px;
+  }
+  .brand { display: flex; align-items: center; gap: 8px; font-family: "Nunito", "Plus Jakarta Sans", sans-serif; font-weight: 900; font-size: 19px; letter-spacing: -.02em; color: var(--ink); }
+  .brand img { width: 30px; height: auto; }
+  .brand b { color: var(--accent); font-weight: 900; }
+  .pill { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px; border-radius: 999px; font-size: 12px; font-weight: 700; white-space: nowrap; }
+  #livePill { background: var(--surface-2); border: 1px solid var(--line); color: var(--muted); }
+  #livePill i { width: 7px; height: 7px; border-radius: 50%; background: var(--faint); }
+  body.listening #livePill { background: var(--live-soft); border-color: transparent; color: var(--live); }
+  body.listening #livePill i { background: var(--live); animation: pulse 1.6s ease-out infinite; }
+  @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(22,163,74,.5); } 100% { box-shadow: 0 0 0 7px rgba(22,163,74,0); } }
+  #shield { background: var(--accent-soft); color: var(--accent-ink); display: none; }
+  body.capture-hidden #shield { display: inline-flex; }
+  #head .spacer { flex: 1; }
+  #acctBtn { height: 30px; border-radius: 999px; padding: 0 12px; font-size: 12px; }
+  .buybox { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 14px 0 6px; padding: 12px 14px; border: 1px solid rgba(124, 58, 237, .35); border-radius: 12px; }
+  .acct-note { min-height: 18px; margin: 4px 0 14px; font-weight: 600; }
+  .bill-list { margin: 8px 0 4px; }
+  .bill-item { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid rgba(127, 127, 160, .25); }
+  .bill-side { display: flex; align-items: center; gap: 10px; }
+  .bill-id { font-family: Consolas, monospace; font-size: 11px; opacity: .6; }
+  .bill-paid { font-size: 11px; font-weight: 700; color: #15803d; background: #dcfce7; border-radius: 99px; padding: 2px 8px; }
+  #head .btn.icon { width: 30px; height: 30px; border-radius: 9px; }
+  #quit:hover { background: var(--danger); color: #fff; border-color: transparent; }
+
+  /* ---------- toolbar ---------- */
+  #bar {
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    margin: 0 12px; padding: 8px; border-radius: var(--r);
+    background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow);
+  }
+  #bar .sep { width: 1px; height: 22px; background: var(--line-2); margin: 0 2px; }
+  #bar .spacer { flex: 1; }
+  #start { padding: 0 16px; }
+  .field { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: var(--muted); }
+  select, .s-in, .s-ta, #typed { -webkit-app-region: no-drag; }
+  select { height: 34px; padding: 0 28px 0 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface-solid) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237c7899' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") right 8px center / 14px no-repeat; appearance: none; font-size: 13px; font-weight: 600; color: var(--ink-2); cursor: pointer; }
+  body.dark select option { background: #221d38; }
+
+  /* "More" menu: the rarely-changed settings */
+  #more { position: relative; }
+  #more > summary { list-style: none; }
+  #more > summary::-webkit-details-marker { display: none; }
+  #more[open] > summary { background: var(--accent-soft); color: var(--ink); }
+  .menu {
+    position: absolute; right: 0; top: calc(100% + 8px); z-index: 40; width: 268px;
+    background: var(--surface-solid); border: 1px solid var(--line-2); border-radius: var(--r);
+    box-shadow: 0 18px 40px -16px rgba(40, 20, 90, .45); padding: 6px;
+  }
+  .menu label { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 9px; font-size: 13px; font-weight: 600; color: var(--ink-2); cursor: pointer; }
+  .menu label:hover { background: var(--accent-soft); }
+  .menu label small { display: block; font-weight: 500; font-size: 11.5px; color: var(--faint); margin-top: 1px; }
+  .menu label kbd { margin-left: auto; }
+  .menu-btn { display: block; width: 100%; text-align: left; padding: 9px 10px; border: 0; border-radius: 9px; background: transparent; font: inherit; font-size: 13px; font-weight: 600; color: var(--danger); cursor: pointer; }
+  .menu-btn:hover { background: var(--accent-soft); }
+  .menu-btn small { display: block; font-weight: 500; font-size: 11.5px; color: var(--faint); margin-top: 1px; }
+  .menu hr { border: 0; border-top: 1px solid var(--line); margin: 6px 4px; }
+  .menu .row { display: flex; align-items: center; gap: 10px; padding: 8px 10px; font-size: 13px; font-weight: 600; color: var(--ink-2); }
+  .menu .row input[type=range] { flex: 1; }
+  input[type=checkbox] { width: 16px; height: 16px; margin: 0; accent-color: #6d34e6; flex: none; }
+  input[type=range] { accent-color: #6d34e6; }
+  kbd { font-family: inherit; font-size: 10.5px; font-weight: 700; color: var(--faint); background: var(--surface-2); border: 1px solid var(--line); border-radius: 5px; padding: 1px 5px; }
+
+  #status { font-size: 12px; color: var(--muted); padding: 7px 18px 6px; min-height: 28px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  /* ---------- questions + answer ---------- */
+  #cols { flex: 1; display: flex; gap: 10px; min-height: 0; padding: 0 12px; }
+  .pane { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--shadow); overflow: auto; min-width: 0; }
+  #left { width: 34%; min-width: 210px; }
+  #right { flex: 1; padding: 0 20px 18px; }
+  .colhead {
+    position: sticky; top: 0; z-index: 1; display: flex; align-items: center; gap: 8px;
+    padding: 13px 14px 10px; font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--accent-ink);
+    background: var(--surface-solid);
+  }
+  #right .colhead { margin: 0 -20px 6px; padding-left: 20px; padding-right: 20px; }
+  .colhead svg.i { width: 15px; height: 15px; }
+  .qitem {
+    margin: 2px 8px; padding: 10px 12px; border-radius: 10px; font-size: 13.5px; line-height: 1.45; color: var(--ink-2);
+    cursor: pointer; border: 1px solid transparent; transition: background .15s, border-color .15s;
+  }
+  .qitem:hover { background: var(--accent-soft); }
+  .qitem.active { background: var(--accent-soft); border-color: var(--line-2); color: var(--ink); font-weight: 600; }
+  .a { font-size: 16px; line-height: 1.65; white-space: pre-wrap; color: var(--ink); max-width: 78ch; }
+  .a code { background: var(--code-bg); border: 1px solid var(--line); border-radius: 5px; padding: 1px 5px; font-size: 13.5px; font-family: "Cascadia Code", Consolas, monospace; }
+  .a pre, .a code { font-variant-ligatures: none; }
+  .a b.h { color: var(--accent); }
+  .a pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; overflow: auto; white-space: pre; font-size: 13.5px; line-height: 1.55; font-family: "Cascadia Code", Consolas, monospace; }
+  .hint { padding: 6px 14px 14px; font-size: 13.5px; line-height: 1.55; color: var(--muted); }
+  #right .hint { padding-left: 0; }
+
+  /* live transcript strip */
+  #transcript { font-size: 12px; color: var(--muted); padding: 0 18px; max-height: 56px; overflow: auto; margin-top: 6px; }
+  #transcript:empty { display: none; }
+  .remote { color: #2f5fd6; } .me { color: #15803d; } .partial { opacity: .55; }
+  body.dark .remote { color: #9ec0ff; } body.dark .me { color: #86efac; }
+
+  /* ---------- ask bar ---------- */
+  #inputbar { display: flex; gap: 8px; padding: 10px 12px 12px; }
+  .askwrap { flex: 1; position: relative; display: flex; align-items: center; }
+  .askwrap svg.i { position: absolute; left: 13px; color: var(--accent); pointer-events: none; }
+  #typed {
+    width: 100%; height: 42px; padding: 0 14px 0 38px; border-radius: 12px; border: 1px solid var(--line-2);
+    background: var(--surface-solid); color: var(--ink); font-size: 14px; box-shadow: var(--shadow-sm); transition: border-color .15s, box-shadow .15s;
+  }
+  #typed::placeholder { color: var(--faint); }
+  #typed:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
+  #send { height: 42px; padding: 0 18px; border-radius: 12px; }
+
+  /* ---------- setup panel ---------- */
+  #setup { margin: 0 12px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--shadow); }
+  #setup .intro { font-size: 13px; color: var(--muted); line-height: 1.5; }
+  .s-in, .s-ta { background: var(--surface-solid); border: 1px solid var(--line-2); color: var(--ink); border-radius: 10px; padding: 10px 12px; font-size: 14px; width: 100%; }
+  .s-in:focus, .s-ta:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
+  .s-ta { height: 64px; resize: vertical; font-family: inherit; line-height: 1.45; }
+  .s-in::placeholder, .s-ta::placeholder { color: var(--faint); }
+
+  /* ---------- login / signup ---------- */
+  #authView { position: fixed; inset: 0; z-index: 50; display: none; flex-direction: column; background: var(--bg); border-radius: 16px; }
+  #authView .drag { -webkit-app-region: drag; display: flex; justify-content: flex-end; gap: 4px; padding: 10px; }
+  #authView .drag .btn { -webkit-app-region: no-drag; }
+  #authView .drag #authQuit:hover { background: var(--danger); color: #fff; border-color: transparent; }
+  #authCard {
+    margin: auto; width: min(380px, 90%); display: flex; flex-direction: column; gap: 10px; padding: 26px 24px 22px; margin-bottom: 14vh;
+    background: var(--surface-solid); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow);
+  }
+  #authCard .mascot { width: 52px; margin-bottom: 2px; }
+  #authCard h1 { font-size: 22px; margin: 0; letter-spacing: -.02em; }
+  #authCard .sub { font-size: 13px; color: var(--muted); margin: -4px 0 6px; line-height: 1.5; }
+  #authCard .row { display: flex; gap: 8px; }
+  #authCard .row .btn { flex: 1; height: 40px; justify-content: center; font-size: 14px; }
+  #authCard .link { background: none; border: none; color: var(--accent-ink); cursor: pointer; font-size: 12.5px; font-weight: 600; padding: 0; text-align: left; }
+  #authCard .btn.google { height: 42px; justify-content: center; gap: 10px; font-size: 14px; font-weight: 700; background: var(--surface-solid); }
+  #authCard .g-logo { width: 18px; height: 18px; flex: none; }
+  #authCard .or { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 12px; font-weight: 600; margin: 2px 0; }
+  #authCard .or::before, #authCard .or::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+  #authMsg { font-size: 13px; min-height: 18px; }
+  #authMsg.err { color: var(--danger); } #authMsg.ok { color: var(--live); }
+
+  @media (max-width: 720px) {
+    #left { width: 38%; min-width: 160px; }
+    .hide-sm { display: none !important; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 </style>
 </head>
 <body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2.5" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-screen" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18h2"/></symbol>
+    <symbol id="i-setup" viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></symbol>
+    <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/><circle cx="19" cy="12" r="1.4" fill="currentColor"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+    <symbol id="i-theme" viewBox="0 0 24 24"><path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10z"/></symbol>
+    <symbol id="i-min" viewBox="0 0 24 24"><path d="M6 12h12"/></symbol>
+    <symbol id="i-max" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+    <symbol id="i-q" viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l2 6.5L20.5 12 14 14l-2 7-2-7-6.5-2L10 9.5z"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><path d="M4 12 20 4l-6 16-3-7z"/></symbol>
+  </svg>
+
+  <div id="authView">
+    <div class="drag">
+      <button id="authMin" class="btn icon ghost" title="Minimize"><svg class="i"><use href="#i-min"/></svg></button>
+      <button id="authMax" class="btn icon ghost" title="Maximize / restore"><svg class="i" style="width:14px;height:14px"><use href="#i-max"/></svg></button>
+      <button id="authQuit" class="btn icon ghost" title="Hide (Ctrl+Alt+B). Ctrl+Alt+X opens it again."><svg class="i"><use href="#i-close"/></svg></button>
+    </div>
+    <div id="authCard">
+      <img class="mascot" src="logo-mark.svg" alt="" />
+      <h1>Welcome to TalkBini</h1>
+      <div class="sub">Log in or create a free account to start. New accounts get a free trial.</div>
+      <button id="authGoogle" class="btn google"><svg class="g-logo" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Continue with Google</button>
+      <div class="or"><span>or use email</span></div>
+      <input id="authEmail" class="s-in" type="email" placeholder="Email" autocomplete="email" />
+      <input id="authPass" class="s-in" type="password" placeholder="Password (min 6 characters)" autocomplete="current-password" />
+      <div class="row">
+        <button id="authLogin" class="btn primary">Log in</button>
+        <button id="authSignup" class="btn">Create account</button>
+      </div>
+      <button id="authForgot" class="link">Forgot password?</button>
+      <div id="authMsg"></div>
+    </div>
+  </div>
+
+  <header id="head">
+    <div class="brand"><img src="logo-mark.svg" alt="" /><span>Talk<b>bini</b></span></div>
+    <span class="pill" id="livePill"><i></i><span id="liveText">Ready</span></span>
+    <span class="pill hide-sm" id="shield" title="TalkBini is left out of screen shares and recordings"><svg class="i" style="width:13px;height:13px"><use href="#i-lock"/></svg>Hidden from screen share</span>
+    <span class="spacer"></span>
+    <button id="acctBtn" class="btn" style="display:none" title="Your account"><svg class="i" style="width:14px;height:14px"><use href="#i-user"/></svg><span id="acctLabel">Account</span></button>
+    <button id="theme" class="btn icon ghost" title="Light / dark theme"><svg class="i"><use href="#i-theme"/></svg></button>
+    <button id="min" class="btn icon ghost" title="Minimize"><svg class="i"><use href="#i-min"/></svg></button>
+    <button id="max" class="btn icon ghost" title="Maximize / restore"><svg class="i" style="width:14px;height:14px"><use href="#i-max"/></svg></button>
+    <button id="quit" class="btn icon ghost" title="Hide TalkBini (Ctrl+Alt+B). It keeps running; Ctrl+Alt+X opens it again."><svg class="i"><use href="#i-close"/></svg></button>
+  </header>
+
   <div id="bar">
-    <button id="start" class="btn primary">Start</button>
-    <button id="stop" class="btn" disabled>Stop</button>
-    <button id="shot" class="btn">📷 Screen</button>
-    <button id="phone" class="btn">📱 Phone</button>
-    <button id="setupBtn" class="btn">⚙ Setup</button>
-    <label title="Language of the answer">Answer:
+    <button id="start" class="btn primary" title="Start listening (Ctrl+Alt+L)"><svg class="i"><use href="#i-play"/></svg>Start</button>
+    <button id="stop" class="btn" disabled title="Stop listening (Ctrl+Alt+L)"><svg class="i"><use href="#i-stop"/></svg>Stop</button>
+    <span class="sep"></span>
+    <button id="shot" class="btn" title="Answer what's on screen (Ctrl+Shift+S)"><svg class="i"><use href="#i-screen"/></svg>Read screen</button>
+    <button id="phone" class="btn" title="Use your phone as the remote"><svg class="i"><use href="#i-phone"/></svg>Phone</button>
+    <button id="setupBtn" class="btn" title="Company, role and stack for better answers"><svg class="i"><use href="#i-setup"/></svg>Setup</button>
+    <span class="spacer"></span>
+    <label class="field" title="Language of the answer">Answer
       <select id="ansLang">
         <option value="auto">Auto</option>
         <option value="english">English</option>
@@ -86,49 +311,57 @@
         <option value="hinglish">Hinglish</option>
       </select>
     </label>
-    <label title="Clicks pass through to apps behind. Toggle with Ctrl+Shift+Space."><input type="checkbox" id="clickthru" /> 🖱 Click-through</label>
-    <button id="quit" class="btn" title="Fully close the app (disappears from Task Manager)" style="background:#b91c1c; color:#fff">✕ Quit</button>
-    <span class="spacer"></span>
-    <label><input type="checkbox" id="mictest" /> Answer mic (test)</label>
-    <label><input type="checkbox" id="hide" checked /> Hide capture</label>
-    <label><input type="checkbox" id="skiptb" checked /> Hide taskbar</label>
-    <input id="op" type="range" min="0.3" max="1" step="0.05" value="1" title="Opacity" style="width:56px" />
-    <button id="theme" class="btn" title="Switch light / dark theme">🌓</button>
-    <button id="min" class="btn" title="Minimize">—</button>
-    <button id="max" class="btn" title="Maximize / restore">▢</button>
+    <details id="more">
+      <summary class="btn icon" title="More settings"><svg class="i"><use href="#i-more"/></svg></summary>
+      <div class="menu">
+        <label><input type="checkbox" id="hide" checked /><span>Hide from screen share<small>Left out of shares and recordings</small></span></label>
+        <label><input type="checkbox" id="skiptb" checked /><span>Hide from taskbar</span></label>
+        <label title="Clicks pass through to apps behind"><input type="checkbox" id="clickthru" /><span>Click-through</span><kbd>Ctrl+Shift+Space</kbd></label>
+        <hr />
+        <label title="Runs TalkBini quietly in the background when Windows starts, so Ctrl+Alt+X can open it any time."><input type="checkbox" id="autostart" checked /><span>Start with Windows<small>Keeps Ctrl+Alt+X ready</small></span></label>
+        <button type="button" id="quitFull" class="menu-btn">Quit completely<small>Closes TalkBini fully. Ctrl+Alt+X will not reopen it until you start it again.</small></button>
+        <label><input type="checkbox" id="mictest" /><span>Answer my mic too<small>For testing on your own voice</small></span></label>
+        <hr />
+        <div class="row">Opacity <input id="op" type="range" min="0.3" max="1" step="0.05" value="1" title="Opacity" /></div>
+      </div>
+    </details>
   </div>
-  <div id="status">idle · Ctrl+Shift+S = answer what's on screen</div>
-  <div id="setup" style="display:none; flex:1; flex-direction:column; min-height:0; overflow:auto; padding:12px 14px; gap:8px;">
-    <div style="font-size:12px; opacity:.6;">Fill this BEFORE the interview. The AI uses it to tailor every answer to the company, role and tech stack. Saved automatically.</div>
+  <div id="status">Ready · <kbd>Ctrl+Alt+L</kbd> start/stop · <kbd>Ctrl+Shift+S</kbd> read screen · <kbd>Ctrl+Alt+X</kbd> open · <kbd>Ctrl+Alt+B</kbd> hide</div>
+  <div id="setup" style="display:none; flex:1; flex-direction:column; min-height:0; overflow:auto; padding:16px; gap:9px;">
+    <div class="intro">Fill this before the interview. TalkBini uses it to tailor every answer to the company, role and tech stack. Saved automatically.</div>
     <input id="s_company" placeholder="Company (e.g. NPCI)" class="s-in" />
     <input id="s_role" placeholder="Role / seniority (e.g. Senior Java Backend)" class="s-in" />
     <input id="s_stack" placeholder="Tech stack (e.g. Java, Spring Boot, Kafka, Microservices, SQL)" class="s-in" />
     <textarea id="s_topics" placeholder="Topics likely to be asked (e.g. system design, concurrency, REST APIs, DSA)" class="s-ta"></textarea>
-    <textarea id="s_bg" placeholder="Your background / key projects / experience (short — used for behavioral answers)" class="s-ta" style="height:90px"></textarea>
+    <textarea id="s_bg" placeholder="Your background / key projects / experience (short, used for behavioral answers)" class="s-ta" style="height:90px"></textarea>
     <textarea id="s_extra" placeholder="Extra instructions (e.g. keep answers short, prefer Java examples, mention my fintech experience)" class="s-ta"></textarea>
-    <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+    <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-top:4px;">
       <button id="setupSave" class="btn primary">Save &amp; close</button>
-      <button id="setupBack" class="btn">← Back</button>
-      <button id="setupPreset" class="btn" title="Fill stack/topics for a full-stack fresher round">⚡ Fill: Full-Stack round</button>
-      <span id="setupStatus" style="font-size:12px; opacity:.7;"></span>
+      <button id="setupBack" class="btn">Back</button>
+      <button id="setupPreset" class="btn" title="Fill stack/topics for a full-stack fresher round">Fill: Full-Stack round</button>
+      <button id="setupPresetGenai" class="btn" title="Java/Spring Boot + React + Microservices/Kafka + DevOps/CI-CD/AWS + GenAI (RAG, vectors)">Fill: Java Full-Stack + GenAI</button>
+      <span id="setupStatus" style="font-size:12px; color:var(--muted);"></span>
     </div>
   </div>
 
   <div id="cols">
-    <div id="left">
-      <div class="colhead">Questions</div>
+    <div id="left" class="pane">
+      <div class="colhead"><svg class="i"><use href="#i-q"/></svg>Questions</div>
       <div id="qlist"><div class="hint">Interviewer ke questions yahan aayenge. Kisi par click karke answer dekho.</div></div>
     </div>
-    <div id="right">
-      <div class="colhead">Answer</div>
+    <div id="right" class="pane">
+      <div class="colhead"><svg class="i"><use href="#i-spark"/></svg>Answer</div>
       <div id="answer" class="a"><div class="hint">Yahan selected question ka answer stream hoga.</div></div>
     </div>
   </div>
-  <div id="inputbar">
-    <input id="typed" placeholder="Type a question or follow-up… (Enter)" />
-    <button id="send" class="btn primary">Send</button>
-  </div>
   <div id="transcript"></div>
+  <div id="inputbar">
+    <div class="askwrap">
+      <svg class="i"><use href="#i-spark"/></svg>
+      <input id="typed" placeholder="Type a question or follow-up… (Enter)" />
+    </div>
+    <button id="send" class="btn primary"><svg class="i"><use href="#i-send"/></svg>Send</button>
+  </div>
 
 <script>
 const qlist = document.getElementById('qlist');
@@ -143,10 +376,27 @@ const store = {};        // id -> { question, answer, el }
 let activeId = null;
 
 document.getElementById('op').addEventListener('input', e => window.api.setOpacity(parseFloat(e.target.value)));
-document.getElementById('hide').addEventListener('change', e => window.api.setCaptureHidden(e.target.checked));
+// "Hidden from screen share" badge in the header follows the Hide checkbox.
+function syncShield() { document.body.classList.toggle('capture-hidden', document.getElementById('hide').checked); }
+syncShield();
+document.getElementById('hide').addEventListener('change', e => { window.api.setCaptureHidden(e.target.checked); syncShield(); });
+// Live / Ready pill in the header.
+function setLive(on) { document.body.classList.toggle('listening', on); document.getElementById('liveText').textContent = on ? 'Listening' : 'Ready'; }
+// Close the More menu when clicking anywhere else.
+document.addEventListener('click', (e) => { const m = document.getElementById('more'); if (m.open && !m.contains(e.target)) m.open = false; });
 document.getElementById('skiptb').addEventListener('change', e => window.api.setSkipTaskbar(e.target.checked));
+// Start with Windows (keeps Ctrl+Alt+X ready even when the window is closed).
+window.api.getStartWithWindows().then(on => { document.getElementById('autostart').checked = !!on; }).catch(() => {});
+document.getElementById('autostart').addEventListener('change', e => window.api.setStartWithWindows(e.target.checked));
+// Tell the user if another app already uses one of TalkBini's shortcut keys.
+function showBlockedKeys(keys) {
+  if (keys && keys.length) statusEl.textContent = '⚠ ' + keys.join(', ') + (keys.length > 1 ? ' are' : ' is') + ' used by another app, so ' + (keys.length > 1 ? 'they do' : 'it does') + "n't work in TalkBini right now";
+}
+window.api.getHotkeysBlocked().then(showBlockedKeys).catch(() => {});
+window.api.onHotkeysBlocked(showBlockedKeys);
 document.getElementById('clickthru').addEventListener('change', e => window.api.setClickThrough(e.target.checked));
-document.getElementById('quit').addEventListener('click', () => window.api.quitApp());
+document.getElementById('quit').addEventListener('click', () => window.api.hideWindow());
+document.getElementById('quitFull').addEventListener('click', () => window.api.quitApp());
 document.getElementById('min').addEventListener('click', () => window.api.minimize());
 document.getElementById('max').addEventListener('click', () => window.api.maximize());
 // Theme toggle (remembers choice). Default = light.
@@ -202,13 +452,49 @@ CODE: include code ONLY if the question clearly asks to implement / write / code
 
 Answer the LATEST question DIRECTLY and on its own terms. Earlier discussion is only background - do NOT let a previous topic change what the current question means (e.g. if they now ask "@Component vs @Service", answer about those Spring annotations, not the earlier topic).
 
-The question comes from live speech-to-text and OFTEN has errors, missing words, or is cut off (Indian accent, long pauses). Work out the INTENDED question and answer that. If it looks cut off, answer the most likely complete question. Never mention the transcription errors. No filler.`;
+The question comes from live speech-to-text and OFTEN has errors, missing words, or is cut off (Indian accent, long pauses). Work out the INTENDED question and answer that. If it looks cut off, answer the most likely complete question. Never mention the transcription errors. No filler.
+
+TECH WORDS ARE OFTEN MISHEARD. Fix them using the interview context. Common ones:
+"drag / rag / rack / rug" (in an AI, LLM, search or documents context) = RAG (retrieval-augmented generation); "react to drag" can mean "RAG" or "React + RAG"; "victor / vector" = vector; "victor db / vector d b" = vector database; "chunk in / chunky" = chunking; "embed ings / embedding" = embeddings; "lang chain" = LangChain; "pine cone" = Pinecone; "jen ai / gen a i" = GenAI; "l l m / elem" = LLM; "spring boat / spring both" = Spring Boot; "cough car / calf car / cafe car" = Kafka; "micro service" = microservices; "docker / doctor" (in a deploy context) = Docker; "cuban eighties / cube" = Kubernetes; "jenkin / jenkins" = Jenkins; "see i see d / c i c d" = CI/CD; "use effect / use state" = useEffect / useState; "redux / re ducks" = Redux; "j w t" = JWT; "a w s" = AWS; "ec two" = EC2; "s three" = S3; "lambda / lamda" = AWS Lambda or Java lambda depending on context.
+If you corrected the question in a meaningful way, put ONE first line "Q: <the corrected question>" before "Short answer:", so the candidate knows what is being answered.`;
+
+// Terms Deepgram should listen for (nova-3 keyterm prompting) — improves recognition of tech words.
+const KEYTERMS = ['RAG','retrieval-augmented generation','vector database','vector','embeddings','chunking','LLM','GenAI','LangChain','Pinecone','pgvector','cosine similarity','prompt engineering','fine-tuning','hallucination',
+  'Spring Boot','Java','microservices','Kafka','consumer group','partition','offset','Docker','Kubernetes','Jenkins','CI/CD','GitHub Actions','AWS','EC2','S3','Lambda','RDS',
+  'React','Redux','useEffect','useState','JSX','REST API','JWT','OAuth','Hibernate','JPA','Eureka','API gateway','circuit breaker','Resilience4j','Saga'];
+
+// Cheap, safe fixes for misheard tech words BEFORE the question is shown / sent.
+// Only unambiguous patterns here; context-dependent ones (drag→RAG) are left to the LLM.
+const TERM_FIXES = [
+  [/\bspring (boat|both|boots?)\b/gi, 'Spring Boot'],
+  [/\b(cough|calf|cuff|cafe) ?(car|ka|kaa)\b/gi, 'Kafka'],
+  [/\bkafca\b/gi, 'Kafka'],
+  [/\bmicro ?services?\b/gi, 'microservices'],
+  [/\blang ?chain\b/gi, 'LangChain'],
+  [/\bpine ?cone\b/gi, 'Pinecone'],
+  [/\b(jen|gen) ?a\.? ?i\b/gi, 'GenAI'],
+  [/\bl\.? ?l\.? ?m\b/gi, 'LLM'],
+  [/\b(victor|vector) (db|d b|database)\b/gi, 'vector database'],
+  [/\b(see|c) ?(i|eye) ?(see|c) ?d\b/gi, 'CI/CD'],
+  [/\bcuber ?net(ties|is|es)\b/gi, 'Kubernetes'],
+  [/\buse ?effect\b/gi, 'useEffect'],
+  [/\buse ?state\b/gi, 'useState'],
+  [/\ba\.? ?w\.? ?s\b/gi, 'AWS'],
+  [/\bec ?(two|2)\b/gi, 'EC2'],
+  [/\bj\.? ?w\.? ?t\b/gi, 'JWT'],
+  [/\bretrieval augmented generation\b/gi, 'retrieval-augmented generation (RAG)'],
+];
+function fixTerms(text) { let t = text; for (const [re, to] of TERM_FIXES) t = t.replace(re, to); return t; }
 
 function render(t) {
   let h = t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
   h = h.replace(/```[\w]*\n?([\s\S]*?)```/g, (_m, c) => '<pre>' + c + '</pre>');
-  h = h.replace(/`([^`]+)`/g, '<code>$1</code>');
-  return h;
+  // Light markdown outside code blocks: **bold**, "- " bullets, "# " headings.
+  return h.split(/(<pre>[\s\S]*?<\/pre>)/).map(part => part.startsWith('<pre>') ? part : part
+    .replace(/`([^`]+)`/g, '<code>$1</code>')
+    .replace(/\*\*([^*\n]+)\*\*/g, '<b>$1</b>')
+    .replace(/^#{1,4} +(.+)$/gm, '<b class="h">$1</b>')
+    .replace(/^(\s*)[-*] +/gm, '$1• ')).join('');
 }
 
 function selectQ(id) {
@@ -305,15 +591,17 @@ function isDuplicate(text) {
   return dup;
 }
 
-async function startChannel(label, cls, stream, key) {
+async function startChannel(label, cls, stream) {
   const actx = new AudioContext({ sampleRate: 16000 });
   await actx.audioWorklet.addModule('pcm-worklet.js');
   const src = actx.createMediaStreamSource(stream);
   const node = new AudioWorkletNode(actx, 'pcm-worklet');
   src.connect(node);
-  const url = 'wss://api.deepgram.com/v1/listen?model=nova-3&encoding=linear16&sample_rate=16000'
+  const baseUrl = 'wss://api.deepgram.com/v1/listen?model=nova-3&encoding=linear16&sample_rate=16000'
     + '&channels=1&interim_results=true&endpointing=400&smart_format=true&language=en';
-  const ws = new WebSocket(url, ['token', key]);
+  const termsQs = KEYTERMS.map(k => '&keyterm=' + encodeURIComponent(k)).join('');
+  let ws = null;
+  let usedTerms = true;
   let partialEl = null;
   let qbuf = '';          // collect question fragments
   let qtimer = null;      // fire ONE answer after the speaker pauses
@@ -333,11 +621,28 @@ async function startChannel(label, cls, stream, key) {
     }, 2200); // wait for ~2.2s of silence so multi-part questions arrive fully
   }
 
-  ws.onopen = () => { node.port.onmessage = (e) => { if (ws.readyState===1) ws.send(e.data); }; };
-  ws.onmessage = (msg) => {
+  // Connect with keyterm boosting; if Deepgram rejects it (socket closes before opening),
+  // reconnect once without keyterms so transcription still works.
+  // Each connection asks for fresh credentials: a short-lived server token when
+  // logged in (accounts ON), or the local .env key otherwise.
+  async function connect(withTerms) {
+    usedTerms = withTerms;
+    let opened = false;
+    const cred = await window.api.getSttAuth();
+    if (stopped) return;
+    if (cred.error) { statusEl.textContent = `⚠ ${label}: ${cred.error}`; return; }
+    ws = new WebSocket(baseUrl + (withTerms ? termsQs : ''), [cred.scheme, cred.value]);
+    ws.onopen = () => { opened = true; node.port.onmessage = (e) => { if (ws.readyState===1) ws.send(e.data); }; };
+    ws.onmessage = onMsg;
+    ws.onerror = () => { if (opened || !usedTerms) statusEl.textContent = `${label}: websocket error (check Deepgram key)`; };
+    ws.onclose = () => { if (!opened && usedTerms && !stopped) connect(false); };
+  }
+  let stopped = false;
+
+  function onMsg(msg) {
     const data = JSON.parse(msg.data);
     if (data.type !== 'Results') return;
-    const text = data.channel.alternatives[0].transcript;
+    const text = fixTerms(data.channel.alternatives[0].transcript || '');
     if (!text) return;
     const micTest = document.getElementById('mictest').checked;
     // When mic-test is off, your mic (YOU) is just echo of the interviewer - hide it.
@@ -356,32 +661,58 @@ async function startChannel(label, cls, stream, key) {
       if (!partialEl) { partialEl = document.createElement('div'); partialEl.className = cls + ' partial'; tr.appendChild(partialEl); }
       partialEl.textContent = `${label}: ${text}`; tr.scrollTop = tr.scrollHeight;
     }
-  };
-  ws.onerror = () => statusEl.textContent = `${label}: websocket error (check Deepgram key)`;
-  sessions.push(() => { clearTimeout(qtimer); try{ws.close();}catch{} actx.close(); stream.getTracks().forEach(t=>t.stop()); });
+  }
+  connect(true);
+  sessions.push(() => { stopped = true; clearTimeout(qtimer); try{ws.close();}catch{} actx.close(); stream.getTracks().forEach(t=>t.stop()); });
 }
 
+// Guard: Start can be pressed again (button, Ctrl+Alt+L, phone) while we wait for
+// login checks and the screen-share picker. Without this, every extra press opened
+// its own Deepgram connection and each one printed the same transcript line.
+let starting = false;
 async function startListening() {
-  if (sessions.length) return;
-  const key = await window.api.getKey();
-  if (!key) { statusEl.textContent = '⚠ Set DEEPGRAM_API_KEY in .env, then restart'; return; }
+  if (sessions.length || starting) return;
+  starting = true;
+  document.getElementById('start').disabled = true;
+  try { await startListeningInner(); }
+  finally {
+    starting = false;
+    if (!sessions.length) document.getElementById('start').disabled = false;
+  }
+}
+async function startListeningInner() {
+  if (!(await canUse())) return;
+  // Check transcription access first (plan/minutes when logged in) before asking for the mic.
+  const pre = await window.api.getSttAuth();
+  if (pre.error) { statusEl.textContent = '⚠ ' + pre.error; return; }
+  // Start counting minutes on the server (no-op when accounts are off).
+  const use = await window.api.usageStart();
+  if (!use.ok) { statusEl.textContent = '⚠ ' + use.error; return; }
+  if (use.minutesLeft != null) showMinutesLeft(use.minutesLeft);
   try {
     const mic = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
     const disp = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: true });
     disp.getVideoTracks().forEach(t => t.stop());
     const sys = new MediaStream(disp.getAudioTracks());
-    await startChannel('YOU', 'me', mic, key);
-    await startChannel('REMOTE', 'remote', sys, key);
-    statusEl.textContent = 'listening · mic + system audio';
+    await startChannel('YOU', 'me', mic);
+    await startChannel('REMOTE', 'remote', sys);
+    statusEl.textContent = 'Listening to your mic and system audio';
+    setLive(true);
     document.getElementById('start').disabled = true;
     document.getElementById('stop').disabled = false;
     window.api.sendStatus({ listening: true });
-  } catch (err) { statusEl.textContent = 'error: ' + err.message; window.api.sendStatus({ note: 'start failed' }); }
+  } catch (err) {
+    sessions.forEach(s => s()); sessions = [];
+    window.api.usageStop();
+    statusEl.textContent = 'error: ' + err.message; window.api.sendStatus({ note: 'start failed' });
+  }
 }
 
 function stopListening() {
   sessions.forEach(s => s()); sessions = [];
-  statusEl.textContent = 'stopped';
+  window.api.usageStop();
+  statusEl.textContent = 'Stopped';
+  setLive(false);
   document.getElementById('start').disabled = false;
   document.getElementById('stop').disabled = true;
   window.api.sendStatus({ listening: false });
@@ -413,13 +744,14 @@ window.api.onRemoteCmd((c) => {
   switch (c.action) {
     case 'start': startListening(); break;
     case 'stop': stopListening(); break;
+    case 'toggle_listen': if (starting) break; if (sessions.length) stopListening(); else startListening(); break;
     case 'screenshot': doScreenshot(); break;
     case 'shorter': adjust('Make it shorter - 2-3 sentences max.'); break;
     case 'longer': adjust('Explain in more depth with reasoning.'); break;
     case 'resume': adjust('Tie the answer to the candidate resume and experience.'); break;
     case 'code': adjust('Focus on complete, correct code with comments.'); break;
-    case 'hide_on': document.getElementById('hide').checked = true; window.api.setCaptureHidden(true); break;
-    case 'hide_off': document.getElementById('hide').checked = false; window.api.setCaptureHidden(false); break;
+    case 'hide_on': document.getElementById('hide').checked = true; window.api.setCaptureHidden(true); syncShield(); break;
+    case 'hide_off': document.getElementById('hide').checked = false; window.api.setCaptureHidden(false); syncShield(); break;
     case 'ask': if (c.text) { lastRemote = c.text; ask(c.text); } break;
     case 'scroll': { const r = document.getElementById('right'); if (r) r.scrollTop += (c.dy || 0); break; }
     case 'theme': applyTheme(document.body.classList.contains('dark') ? 'light' : 'dark'); break;
@@ -441,10 +773,16 @@ document.getElementById('phone').onclick = async () => {
   const body = document.getElementById('answer');
   for (const k in store) store[k].el.classList.remove('active');
   body.innerHTML = '<button class="btn primary" onclick="window.__restoreAnswers()" style="margin-bottom:10px">← Back to answers</button><br>'
-    + '<b>Phone remote</b> — ek baar phone par save/bookmark karo, token ab fixed hai.<br><br>'
-    + '1) Normal (IP based):<br><code style="font-size:15px">' + info.url + '</code><br><br>'
-    + '2) IP badal jaye to try karo (naam based):<br><code style="font-size:15px">' + info.hostUrl + '</code><br><br>'
-    + '<span style="opacity:.6">Same Wi-Fi zaroori. Port: ' + info.port + ' · Token (fixed): ' + info.token + '</span>';
+    + (info.cloudEnabled
+      ? '<b>Phone app (works on any network)</b><br>'
+        + 'On your phone, open <code style="font-size:15px">talkbini.com/app</code> and log in with this same account. '
+        + 'Phone on mobile data, laptop on Wi-Fi — no problem. Tip: use “Add to Home Screen” so it opens like an app.<br>'
+        + '<span style="opacity:.7">Status: ' + (info.cloudConnected ? '🟢 desktop is online' : '⚪ connecting… (log in and check internet)') + '</span><br><br>'
+      : '')
+    + '<b>Same Wi-Fi option</b> (works without internet login) — bookmark once, the token is fixed:<br>'
+    + '1) IP based:<br><code style="font-size:15px">' + info.url + '</code><br><br>'
+    + '2) If the IP changes, try the name based link:<br><code style="font-size:15px">' + info.hostUrl + '</code><br><br>'
+    + '<span style="opacity:.6">Port: ' + info.port + ' · Token (fixed): ' + info.token + '</span>';
 };
 
 const CODING_INSTR = `This is a coding problem on screen. Give a COMPLETE answer in this order:
@@ -482,7 +820,193 @@ document.getElementById('setupPreset').addEventListener('click', () => {
   saveSetup();
   document.getElementById('setupStatus').textContent = '✓ Full-stack round filled & saved';
 });
+// One-click preset: Java full-stack + microservices/Kafka + DevOps/CI-CD/AWS + applied GenAI (RAG, vectors).
+document.getElementById('setupPresetGenai').addEventListener('click', () => {
+  const set = (id, v) => { const el = document.getElementById(id); if (!el.value.trim()) el.value = v; };
+  set('s_company', 'Swift.in (Bengaluru, office) - 3 rounds');
+  set('s_role', 'Full Stack Engineer (2-4 yrs) - Java + React, with applied GenAI');
+  document.getElementById('s_stack').value = 'Core Java, DSA, JavaScript, HTML & CSS, React, SQL, Spring Boot, Microservices, Kafka, Docker, Kubernetes, Jenkins / GitHub Actions (CI/CD), AWS, LLM APIs, RAG, Vector databases, LangChain';
+  document.getElementById('s_topics').value = [
+    'JD MUST-HAVES (Swift.in): Core Java, DSA, Communication skills, JavaScript, HTML & CSS, React, SQL',
+    'DSA: arrays, strings, HashMap/HashSet patterns, two pointers, sliding window, binary search, sorting, stack/queue, linked list (reverse, cycle), trees (traversals, BFS/DFS, height, LCA), recursion, basic DP, Big-O time/space; always explain brute force first then optimise',
+    'JavaScript: var/let/const, == vs ===, closures, hoisting, this, scope, event loop, promises & async/await, callbacks, map/filter/reduce, spread/rest, destructuring, debounce/throttle, event bubbling & delegation, prototypes',
+    'HTML & CSS: semantic tags, box model, flexbox vs grid, position (relative/absolute/fixed/sticky), specificity, responsive design & media queries, rem/em, accessibility basics',
+    'SQL: joins (inner/left/right/full), WHERE vs HAVING, GROUP BY, subqueries, window functions (ROW_NUMBER, RANK), 2nd/Nth highest salary, indexes, normalization, primary/foreign keys, transactions & ACID, DELETE vs TRUNCATE vs DROP',
+    'Communication / HR: tell me about yourself, current project walkthrough (architecture + my role), a challenge I solved, conflict with teammate, why Swift.in, why change, strengths/weaknesses, expected CTC',
+    'Full-stack: how a request flows from React UI to REST API to DB, REST vs GraphQL, HTTP status codes, auth with JWT/OAuth2, CORS, pagination',
+    'React: components, props vs state, hooks (useState, useEffect, useMemo, useCallback, useRef, custom hooks), virtual DOM & reconciliation, keys, controlled vs uncontrolled, Context vs Redux, React Router, performance (memo, lazy loading)',
+    'Java: OOP pillars, collections (HashMap internals, ArrayList vs LinkedList, ConcurrentHashMap), Java 8+ streams/lambdas/Optional, exceptions, multithreading (ExecutorService, CompletableFuture, synchronized, volatile), String immutability, JVM memory & garbage collection',
+    'Spring Boot: DI/IoC, auto-configuration, starters, @RestController/@Service/@Repository, Spring Data JPA (N+1, lazy vs eager, transactions @Transactional), exception handling (@ControllerAdvice), validation, profiles, Actuator, Spring Security + JWT',
+    'Microservices: monolith vs microservices, API gateway, service discovery (Eureka), config server, inter-service calls (REST/Feign vs events), circuit breaker (Resilience4j), retries/timeouts, Saga pattern, distributed tracing, database per service, idempotency',
+    'Kafka: topics, partitions, offsets, producers/consumers, consumer groups, brokers, replication & ISR, ordering guarantees, at-least-once vs exactly-once, retries & dead-letter topics, Kafka vs RabbitMQ, Spring Kafka',
+    'DevOps & CI/CD: Docker (image vs container, Dockerfile, multi-stage builds), Kubernetes basics (pod, deployment, service, ingress, scaling), CI/CD pipeline stages (build, test, scan, deploy), Jenkins / GitHub Actions, blue-green & canary deploys, rollback, monitoring & logging',
+    'AWS: EC2, S3, RDS, Lambda, API Gateway, ECS/EKS, IAM roles, VPC basics, CloudWatch, SQS/SNS, autoscaling & load balancer',
+    'GenAI (applied, not deep ML): what an LLM is, tokens & context window, prompt engineering, embeddings (text to vectors), vector databases (Pinecone, pgvector, FAISS, Chroma), similarity search (cosine similarity), RAG (retrieval-augmented generation) flow: load docs, chunking, embed, store, retrieve top-k, augment prompt, generate; chunk size & overlap, hallucination & how RAG reduces it, re-ranking, LangChain / Spring AI, function/tool calling, AI agents basics, evaluating RAG, fine-tuning vs RAG'
+  ].join('\n');
+  set('s_extra', 'Keep answers SHORT, simple and interview-ready to say out loud. Explain like a real engineer, not a textbook. Code ONLY when asked to implement/write code. Prefer Java/Spring Boot for backend examples and React for frontend. For GenAI questions, explain the practical, applied view (how I would build it in a real app), not deep ML math.');
+  saveSetup();
+  document.getElementById('setupStatus').textContent = '✓ Java Full-Stack + GenAI filled & saved';
+});
 SETUP_FIELDS.forEach(id => document.getElementById(id).addEventListener('input', saveSetup));
+
+// ---- Accounts (Supabase). Hidden entirely when accounts are not configured. ----
+let authState = { enabled: false };
+const authView = document.getElementById('authView');
+const authMsg = document.getElementById('authMsg');
+const acctBtn = document.getElementById('acctBtn');
+function esc(s) { return String(s || '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c])); }
+function setAuthMsg(text, kind) { authMsg.textContent = text || ''; authMsg.className = kind || ''; }
+function planLabel(p) {
+  if (!p) return 'No plan';
+  const name = p.name === 'pro' ? 'Pro' : 'Trial';
+  if (p.status !== 'active') return name + ' · ' + p.status;
+  return name + ' · ' + p.minutesLeft + ' min left';
+}
+
+async function refreshAuth() {
+  authState = await window.api.auth.state();
+  if (!authState.enabled) { authView.style.display = 'none'; acctBtn.style.display = 'none'; return; }
+  const loggedIn = !!authState.user;
+  authView.style.display = loggedIn ? 'none' : 'flex';
+  acctBtn.style.display = loggedIn ? '' : 'none';
+  if (loggedIn) document.getElementById('acctLabel').textContent = planLabel(authState.plan);
+  else if (authState.error) setAuthMsg(authState.error, 'err');
+}
+
+// Client-side check before listening. (The real limit is enforced on the server in step 2.)
+async function canUse() {
+  if (!authState.enabled) return true;
+  await refreshAuth();
+  if (!authState.user) return false;
+  const p = authState.plan;
+  if (!p || p.status !== 'active') { statusEl.textContent = '⚠ Your plan is not active. Open Account (top bar) → Buy 12 hours.'; return false; }
+  if (p.minutesLeft <= 0) { statusEl.textContent = '⚠ No minutes left on your plan. Open Account (top bar) → Buy 12 hours.'; return false; }
+  return true;
+}
+
+function authInputs() {
+  const email = document.getElementById('authEmail').value.trim();
+  const password = document.getElementById('authPass').value;
+  if (!/^\S+@\S+\.\S+$/.test(email)) { setAuthMsg('Enter a valid email.', 'err'); return null; }
+  return { email, password };
+}
+async function withBusy(fn) {
+  const btns = authView.querySelectorAll('button');
+  btns.forEach(b => b.disabled = true);
+  try { await fn(); } finally { btns.forEach(b => b.disabled = false); }
+}
+document.getElementById('authLogin').addEventListener('click', () => withBusy(async () => {
+  const v = authInputs(); if (!v) return;
+  if (!v.password) { setAuthMsg('Enter your password.', 'err'); return; }
+  setAuthMsg('Logging in…');
+  const r = await window.api.auth.signIn(v.email, v.password);
+  if (!r.ok) { setAuthMsg(r.error, 'err'); return; }
+  setAuthMsg(''); document.getElementById('authPass').value = '';
+  await refreshAuth();
+}));
+document.getElementById('authSignup').addEventListener('click', () => withBusy(async () => {
+  const v = authInputs(); if (!v) return;
+  if (v.password.length < 6) { setAuthMsg('Password must be at least 6 characters.', 'err'); return; }
+  setAuthMsg('Creating account…');
+  const r = await window.api.auth.signUp(v.email, v.password);
+  if (!r.ok) { setAuthMsg(r.error, 'err'); return; }
+  if (r.needsConfirm) { setAuthMsg('Account created! Check your email, click the confirm link, then log in here.', 'ok'); return; }
+  setAuthMsg(''); document.getElementById('authPass').value = '';
+  await refreshAuth();
+}));
+document.getElementById('authGoogle').addEventListener('click', () => withBusy(async () => {
+  setAuthMsg('Finish signing in with Google in your browser…');
+  const r = await window.api.auth.google();
+  if (!r.ok) { setAuthMsg(r.error, 'err'); return; }
+  setAuthMsg('');
+  await refreshAuth();
+}));
+document.getElementById('authPass').addEventListener('keydown', e => { if (e.key === 'Enter') document.getElementById('authLogin').click(); });
+document.getElementById('authForgot').addEventListener('click', () => withBusy(async () => {
+  const email = document.getElementById('authEmail').value.trim();
+  if (!/^\S+@\S+\.\S+$/.test(email)) { setAuthMsg('Type your email above first, then click "Forgot password?".', 'err'); return; }
+  const r = await window.api.auth.reset(email);
+  setAuthMsg(r.ok ? 'Password reset email sent. Check your inbox.' : r.error, r.ok ? 'ok' : 'err');
+}));
+document.getElementById('authQuit').addEventListener('click', () => window.api.hideWindow());
+document.getElementById('authMin').addEventListener('click', () => window.api.minimize());
+document.getElementById('authMax').addEventListener('click', () => window.api.maximize());
+
+// Account panel (shown in the Answer pane, like the Phone view): plan, buy, billing.
+function money(paise) { return '₹' + (Number(paise) / 100).toLocaleString('en-IN'); }
+function when(d) { return new Date(d).toLocaleString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' }); }
+let acctNote = '';
+async function showAccount() {
+  toggleSetup(false);
+  await refreshAuth();
+  if (!authState.user) return;
+  for (const k in store) store[k].el.classList.remove('active');
+  const p = authState.plan;
+  answerEl.innerHTML = '<button class="btn primary" onclick="window.__restoreAnswers()" style="margin-bottom:10px">← Back to answers</button><br>'
+    + '<b>Your account</b><br><br>'
+    + 'Email: ' + esc(authState.user.email) + '<br>'
+    + 'Plan: ' + esc(planLabel(p)) + '<br>'
+    + (p ? 'Used: ' + p.minutesUsed + ' of ' + p.minutesQuota + ' min<br>' : '')
+    + '<div class="buybox"><div><b>12-hour pack</b><br><span style="opacity:.75">₹1,600 one-time · 720 minutes added to your balance</span></div>'
+    + '<button class="btn primary" id="acctBuy">Buy 12 hours</button></div>'
+    + '<div id="acctNote" class="acct-note">' + esc(acctNote) + '</div>'
+    + '<b>Billing history</b> <span id="billTotal" style="opacity:.7"></span>'
+    + '<div id="billList" class="bill-list"><div style="opacity:.7">Loading…</div></div>'
+    + '<div style="opacity:.7;margin:8px 0 14px">Refund or billing question? Email support@talkbini.com with the payment ID.</div>'
+    + '<button class="btn" id="acctLogout">Log out</button>';
+  document.getElementById('acctLogout').onclick = async () => {
+    stopListening();
+    await window.api.auth.signOut();
+    restoreAnswers();
+    await refreshAuth();
+  };
+  document.getElementById('acctBuy').onclick = buyPack;
+  const r = await window.api.billing.list();
+  const list = document.getElementById('billList');
+  if (!list) return;
+  if (!r.ok) { list.innerHTML = '<div style="opacity:.7">' + esc(r.error) + '</div>'; return; }
+  if (!r.rows.length) { list.innerHTML = '<div style="opacity:.7">No payments yet.</div>'; return; }
+  const total = r.rows.reduce((t, x) => t + Number(x.amount_paise || 0), 0);
+  document.getElementById('billTotal').textContent = '· ' + r.rows.length + (r.rows.length === 1 ? ' payment · ' : ' payments · ') + money(total) + ' total';
+  list.innerHTML = '';
+  r.rows.forEach((x) => {
+    const item = document.createElement('div');
+    item.className = 'bill-item';
+    item.innerHTML = '<div><b>12-hour pack · ' + esc(x.minutes) + ' min</b><br><span style="opacity:.75">' + esc(when(x.paid_at)) + '</span><br>'
+      + '<span class="bill-id">' + esc(x.razorpay_payment_id || '') + '</span></div>'
+      + '<div class="bill-side"><span class="bill-paid">Paid</span><b>' + esc(money(x.amount_paise)) + '</b><button class="btn">Receipt</button></div>';
+    item.querySelector('button').onclick = () => window.api.billing.receipt(x);
+    list.appendChild(item);
+  });
+}
+async function buyPack() {
+  const btn = document.getElementById('acctBuy');
+  if (btn) { btn.disabled = true; btn.textContent = 'Opening payment…'; }
+  acctNote = '';
+  const r = await window.api.billing.buy();
+  if (r.ok) acctNote = '✓ Payment done! ' + (r.minutes || 720) + ' minutes added.';
+  else if (r.cancelled) acctNote = 'Payment not finished. No money was taken.';
+  else if (r.pending) acctNote = 'The payment window is already open.';
+  else acctNote = (r.paid ? 'Payment received. ' + r.error + ' Minutes will appear shortly; if not, email support@talkbini.com.' : r.error);
+  await showAccount();
+}
+acctBtn.addEventListener('click', showAccount);
+
+// Live minutes counter + auto-stop when the plan runs out (from the server heartbeat).
+function showMinutesLeft(m) {
+  if (!authState.enabled || !authState.user || !authState.plan) return;
+  authState.plan.minutesLeft = m;
+  document.getElementById('acctLabel').textContent = planLabel(authState.plan);
+}
+window.api.onUsageUpdate((d) => {
+  if (d.minutesLeft != null) showMinutesLeft(d.minutesLeft);
+  if (d.stop) {
+    stopListening();
+    statusEl.textContent = '⚠ ' + (d.reason || 'Listening stopped.');
+  }
+});
+
+refreshAuth();
 </script>
 </body>
 </html>

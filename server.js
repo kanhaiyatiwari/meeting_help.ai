@@ -22,16 +22,17 @@ function lanIP() {
 }
 
 // Persist the pairing token so the phone URL stays the same across restarts.
-function stableToken() {
-  const file = path.join(__dirname, '.pairing');
+// dataDir: a writable folder (the installed app's own folder is read-only).
+function stableToken(dataDir) {
+  const file = path.join(dataDir || __dirname, '.pairing');
   try { const t = fs.readFileSync(file, 'utf8').trim(); if (t) return t; } catch {}
   const t = crypto.randomBytes(4).toString('hex');
   try { fs.writeFileSync(file, t); } catch {}
   return t;
 }
 
-function start({ port = 17321, onCmd }) {
-  const token = stableToken(); // same token every launch → bookmark the URL once
+function start({ port = 17321, onCmd, dataDir }) {
+  const token = stableToken(dataDir); // same token every launch → bookmark the URL once
   const clients = new Set();
   const page = fs.readFileSync(path.join(__dirname, 'phone.html'), 'utf8');
   let state = { listening: false, question: '', answer: '' }; // current snapshot
