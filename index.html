@@ -627,17 +627,40 @@ async function startChannel(label, cls, stream) {
   // reconnect once without keyterms so transcription still works.
   // Each connection asks for fresh credentials: a short-lived server token when
   // logged in (accounts ON), or the local .env key otherwise.
+  // If the connection drops later (Wi-Fi blip, Deepgram restart), reconnect by itself with a
+  // growing delay, so an interview never goes deaf. Gives up only when the user stops, or the
+  // server says the plan has no minutes left (the minute counter then stops listening itself).
+  let retries = 0;
   async function connect(withTerms) {
     usedTerms = withTerms;
     let opened = false;
     const cred = await window.api.getSttAuth();
     if (stopped) return;
-    if (cred.error) { statusEl.textContent = `⚠ ${label}: ${cred.error}`; return; }
-    ws = new WebSocket(baseUrl + (withTerms ? termsQs : ''), [cred.scheme, cred.value]);
-    ws.onopen = () => { opened = true; node.port.onmessage = (e) => { if (ws.readyState===1) ws.send(e.data); }; };
-    ws.onmessage = onMsg;
-    ws.onerror = () => { if (opened || !usedTerms) statusEl.textContent = `${label}: websocket error (check Deepgram key)`; };
-    ws.onclose = () => { if (!opened && usedTerms && !stopped) connect(false); };
+    if (cred.error) {
+      statusEl.textContent = `⚠ ${label}: ${cred.error}`;
+      if (!/minutes|plan|log in|Session expired|Press Start/i.test(cred.error)) retryLater(withTerms);
+      return;
+    }
+    const sock = new WebSocket(baseUrl + (withTerms ? termsQs : ''), [cred.scheme, cred.value]);
+    ws = sock;
+    sock.onopen = () => {
+      opened = true; retries = 0;
+      node.port.onmessage = (e) => { if (sock.readyState === 1) sock.send(e.data); };
+      if (/reconnect/i.test(statusEl.textContent)) statusEl.textContent = 'Listening to your mic and system audio';
+    };
+    sock.onmessage = onMsg;
+    sock.onerror = () => { if (opened || !usedTerms) statusEl.textContent = `${label}: connection problem, reconnecting…`; };
+    sock.onclose = () => {
+      if (stopped || sock !== ws) return;
+      if (!opened && usedTerms) { connect(false); return; }   // keyterms rejected: retry without them
+      statusEl.textContent = `${label}: connection lost, reconnecting…`;
+      retryLater(usedTerms);
+    };
+  }
+  function retryLater(withTerms) {
+    if (stopped) return;
+    const wait = Math.min(8000, 700 * (2 ** retries++));
+    setTimeout(() => { if (!stopped) connect(withTerms); }, wait);
   }
   let stopped = false;
 
@@ -685,32 +708,56 @@ async function startListening() {
 async function startListeningInner() {
   if (!(await canUse())) return;
   // Check transcription access first (plan/minutes when logged in) before asking for the mic.
-  const pre = await window.api.getSttAuth();
-  if (pre.error) { statusEl.textContent = '⚠ ' + pre.error; return; }
-  // Start counting minutes on the server (no-op when accounts are off).
+  // Start counting minutes on the server first (no-op when accounts are off); the server only
+  // hands out a transcription token while a counted session is open.
   const use = await window.api.usageStart();
   if (!use.ok) { statusEl.textContent = '⚠ ' + use.error; return; }
   if (use.minutesLeft != null) showMinutesLeft(use.minutesLeft);
+  const pre = await window.api.getSttAuth();
+  if (pre.error) { window.api.usageStop(); statusEl.textContent = '⚠ ' + pre.error; return; }
   try {
-    const mic = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
     const disp = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: true });
     disp.getVideoTracks().forEach(t => t.stop());
     const sys = new MediaStream(disp.getAudioTracks());
-    await startChannel('YOU', 'me', mic);
     await startChannel('REMOTE', 'remote', sys);
+    // Your own mic is only transcribed when "Answer my mic too" is on (saves half the speech cost).
+    if (document.getElementById('mictest').checked) await startMic();
     statusEl.textContent = 'Listening to your mic and system audio';
     setLive(true);
     document.getElementById('start').disabled = true;
     document.getElementById('stop').disabled = false;
     window.api.sendStatus({ listening: true });
   } catch (err) {
+    micStop = null;
     sessions.forEach(s => s()); sessions = [];
     window.api.usageStop();
     statusEl.textContent = 'error: ' + err.message; window.api.sendStatus({ note: 'start failed' });
   }
 }
 
+let micStop = null;
+async function startMic() {
+  if (micStop || !sessions.length) return;
+  try {
+    const mic = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+    if (!sessions.length) { mic.getTracks().forEach(t => t.stop()); return; }
+    await startChannel('YOU', 'me', mic);
+    micStop = sessions[sessions.length - 1];
+  } catch (err) { statusEl.textContent = '⚠ Could not open the microphone: ' + err.message; }
+}
+function stopMic() {
+  if (!micStop) return;
+  const fn = micStop; micStop = null;
+  sessions = sessions.filter(s => s !== fn);
+  fn();
+}
+document.getElementById('mictest').addEventListener('change', (e) => {
+  if (!sessions.length) return;
+  if (e.target.checked) startMic(); else stopMic();
+});
+
 function stopListening() {
+  micStop = null;
   sessions.forEach(s => s()); sessions = [];
   window.api.usageStop();
   statusEl.textContent = 'Stopped';

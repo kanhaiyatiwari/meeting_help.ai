@@ -139,18 +139,19 @@ Deno.serve(async (req) => {
   if (!validMessages(body.messages)) return json({ error: "Bad messages." }, 400);
   const messages = body.messages;
 
-  // Pick the provider; route screenshots to a vision-capable one if needed.
-  let provider = (env("PROVIDER") || "groq").toLowerCase();
-  let model = env("MODEL");
+  // Build the list of providers to try, best first. If one is rate-limited, down or out of
+  // credit, the next one answers instead, so the user never sees a failure mid-interview.
+  //   text:    PROVIDER, then deepseek, groq, gemini, anthropic
+  //   screens: gemini, then anthropic (only providers that can see images)
+  const primary = (env("PROVIDER") || "groq").toLowerCase();
   const hasImage = messages.some((m) => imageOf(m.content));
-  if (hasImage && TEXT_ONLY.has(provider)) {
-    const vp = KEYS.gemini ? "gemini" : KEYS.anthropic ? "anthropic" : null;
-    if (!vp) return json({ error: "Screen reading is not available right now." }, 503);
-    provider = vp;
-    model = "";
+  const wanted = hasImage ? ["gemini", "anthropic"] : [primary, "deepseek", "groq", "gemini", "anthropic"];
+  const chain = [...new Set(wanted)].filter((p) => KEYS[p] && !(hasImage && TEXT_ONLY.has(p)));
+  if (!chain.length) {
+    return json({ error: hasImage ? "Screen reading is not available right now." : "AI service is not configured." }, 503);
   }
-  const apiKey = KEYS[provider];
-  if (!apiKey) return json({ error: "AI service is not configured." }, 503);
+  // MODEL (optional override) only applies to the main provider on plain text questions.
+  const modelFor = (p: string) => (p === primary && !hasImage ? env("MODEL") : p === "anthropic" && primary !== "anthropic" ? "claude-haiku-5-5" : "");
 
   const enc = new TextEncoder();
   const stream = new ReadableStream({
@@ -158,20 +159,24 @@ Deno.serve(async (req) => {
       const send = (obj: unknown) => controller.enqueue(enc.encode(JSON.stringify(obj) + "\n"));
       let emitted = false;
       let lastErr: unknown;
-      for (let attempt = 0; attempt < 3; attempt++) {
-        try {
-          await runProvider(provider, { apiKey, model, system, messages, onText: (t) => { emitted = true; send({ t }); } });
-          send({ done: true });
-          controller.close();
-          return;
-        } catch (e) {
-          lastErr = e;
-          if (emitted || !isTransient(e)) break;
-          await sleep(600 * (attempt + 1));
+      for (const provider of chain) {
+        for (let attempt = 0; attempt < 2; attempt++) {
+          try {
+            await runProvider(provider, { apiKey: KEYS[provider], model: modelFor(provider), system, messages, onText: (t) => { emitted = true; send({ t }); } });
+            send({ done: true });
+            controller.close();
+            return;
+          } catch (e) {
+            lastErr = e;
+            console.error(`ask: ${provider} failed (attempt ${attempt + 1}):`, String((e as Error)?.message || e).slice(0, 300));
+            if (emitted) break;                   // already streamed part of an answer: can't switch silently
+            if (!isTransient(e)) break;           // bad key / no credit: go straight to the next provider
+            await sleep(500);
+          }
         }
+        if (emitted) break;
       }
-      console.error("ask failed:", String((lastErr as Error)?.message || lastErr));
-      send({ error: isTransient(lastErr) ? "The AI is busy right now. Try again in a moment." : "The AI request failed. Try again." });
+      send({ error: emitted ? "The answer was cut off. Try again." : isTransient(lastErr) ? "The AI is busy right now. Try again in a moment." : "The AI request failed. Try again." });
       controller.close();
     },
   });

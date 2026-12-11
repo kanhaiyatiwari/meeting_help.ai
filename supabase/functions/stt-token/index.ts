@@ -16,6 +16,12 @@ Deno.serve(async (req) => {
   const gate = await requireActivePlan(req);
   if (gate instanceof Response) return gate;
 
+  // Only hand out a transcription token while a counted listening session is open
+  // (the app sends a heartbeat every 30 s). Stops a modified app using Deepgram for free.
+  const since = new Date(Date.now() - 150_000).toISOString();
+  const { data: open } = await gate.db.from("usage_sessions").select("id").eq("user_id", gate.userId).is("ended_at", null).gte("last_beat_at", since).limit(1);
+  if (!open || !open.length) return json({ error: "Press Start again to begin a counted session." }, 409);
+
   const key = Deno.env.get("DEEPGRAM_API_KEY");
   if (!key) return json({ error: "Transcription is not configured." }, 503);
 
