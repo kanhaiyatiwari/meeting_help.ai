@@ -30,6 +30,7 @@
       "preload.js",
       "auth.js",
       "cloud.js",
+      "ocr.js",
       "llm.js",
       "server.js",
       "index.html",

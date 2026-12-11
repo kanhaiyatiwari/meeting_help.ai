@@ -3,6 +3,7 @@ const llm = require('./llm');
 const remote = require('./server');
 const auth = require('./auth');
 const cloud = require('./cloud');
+const ocr = require('./ocr');
 const fs = require('fs');
 const path = require('path');
 
@@ -287,13 +288,21 @@ async function usageStop() {
 
 // Grab a full-screen screenshot as a base64 PNG (for screen understanding).
 async function captureScreen() {
+  // Capture at the screen's real pixel size (sharp text for OCR), keep it for a possible OCR
+  // fallback, and send the AI a 1920-wide copy so uploads stay small.
+  const { screen } = require('electron');
+  const d = screen.getPrimaryDisplay();
   const sources = await desktopCapturer.getSources({
     types: ['screen'],
-    thumbnailSize: { width: 1920, height: 1080 },
+    thumbnailSize: { width: Math.round(d.size.width * d.scaleFactor), height: Math.round(d.size.height * d.scaleFactor) },
   });
-  const img = sources[0].thumbnail.toPNG();
-  return img.toString('base64');
+  const full = sources[0].thumbnail;
+  lastFullShot = full;
+  const sz = full.getSize();
+  const small = sz.width > 1920 ? full.resize({ width: 1920, quality: 'good' }) : full;
+  return small.toPNG().toString('base64');
 }
+let lastFullShot = null; // NativeImage of the last screenshot, for OCR
 
 app.whenReady().then(() => {
   session.defaultSession.setDisplayMediaRequestHandler(async (_req, callback) => {
@@ -405,6 +414,11 @@ app.whenReady().then(() => {
   });
 
   // Capture screen and return base64 PNG for the renderer to attach to a question.
+  // Windows OCR fallback: turn the last screenshot into text (nothing leaves the PC).
+  ipcMain.handle('ocr-screen', async () => {
+    if (!lastFullShot) return { ok: false, error: 'No screenshot to read.' };
+    return ocr.recognize(lastFullShot.toPNG());
+  });
   ipcMain.handle('capture-screen', async () => {
     try { return { ok: true, b64: await captureScreen() }; }
     catch (err) { return { ok: false, error: String(err) }; }

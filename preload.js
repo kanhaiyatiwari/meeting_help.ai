@@ -16,6 +16,7 @@ contextBridge.exposeInMainWorld('api', {
   setOpacity: (v) => ipcRenderer.invoke('set-opacity', v),
   ask: (payload) => ipcRenderer.invoke('ask', payload),
   captureScreen: () => ipcRenderer.invoke('capture-screen'),
+  ocrScreen: () => ipcRenderer.invoke('ocr-screen'),
   onChunk: (cb) => ipcRenderer.on('llm-chunk', (_e, d) => cb(d)),
   onHotkeyScreenshot: (cb) => ipcRenderer.on('hotkey-screenshot', () => cb()),
   getRemoteInfo: () => ipcRenderer.invoke('get-remote-info'),

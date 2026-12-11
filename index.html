@@ -322,6 +322,7 @@
         <hr />
         <label title="Runs TalkBini quietly in the background when Windows starts, so Ctrl+Alt+X can open it any time."><input type="checkbox" id="autostart" checked /><span>Start with Windows<small>Keeps Ctrl+Alt+X ready</small></span></label>
         <button type="button" id="quitFull" class="menu-btn">Quit completely<small>Closes TalkBini fully. Ctrl+Alt+X will not reopen it until you start it again.</small></button>
+        <label title="For testing: skip the AI vision models and read the screen with Windows OCR."><input type="checkbox" id="ocrOnly" /><span>Screen reading: OCR only<small>Test mode. Reads text from the screen on this PC</small></span></label>
         <label><input type="checkbox" id="mictest" /><span>Answer my mic too<small>For testing on your own voice</small></span></label>
         <hr />
         <div class="row">Opacity <input id="op" type="range" min="0.3" max="1" step="0.05" value="1" title="Opacity" /></div>
@@ -518,7 +519,20 @@ function addQuestion(id, question) {
 
 let lastImage = null; // base64 of last screenshot, for "more code" etc.
 
-async function ask(question, imageB64, extraInstr) {
+// Last resort when no AI can see the screenshot (or "OCR only" is on): read the text off the
+// screen with Windows OCR and send it as an ordinary text question.
+async function askViaOcr(question, extraInstr) {
+  statusEl.textContent = 'reading screen text (OCR)…';
+  const o = await window.api.ocrScreen();
+  if (!o.ok) { statusEl.textContent = '⚠ ' + o.error; return false; }
+  const q = question + '\n\nThe screen could not be sent as a picture, so this is the text read from it by OCR '
+    + '(layout and indentation are approximate; fix obvious OCR typos silently):\n```\n' + o.text.slice(0, 12000) + '\n```';
+  statusEl.textContent = 'answering from screen text…';
+  await ask(q, null, (extraInstr || '') + ' Note: the problem text came from OCR, so interpret slightly garbled characters sensibly.', true);
+  return true;
+}
+
+async function ask(question, imageB64, extraInstr, fromOcr) {
   const hasLlm = await window.api.hasLlm();
   if (!hasLlm) { statusEl.textContent = '⚠ Set an LLM key in .env, then restart'; return; }
   if (imageB64) lastImage = imageB64;
@@ -548,6 +562,12 @@ async function ask(question, imageB64, extraInstr) {
       window.api.sendStatus({ question: store[id].question, answer: store[id].answer });
     }
     if (d.done) {
+      if (d.error && imageB64 && !fromOcr) {
+        // The vision AI failed: drop this card and answer from OCR text instead.
+        store[id].el.remove(); delete store[id];
+        askViaOcr(question, extraInstr).then((ok) => { if (!ok) statusEl.textContent = '⚠ ' + d.error; });
+        return;
+      }
       if (d.error) { store[id].answer = '⚠ ' + d.error; if (activeId===id) answerEl.textContent = store[id].answer; window.api.sendStatus({ answer: store[id].answer }); }
       else { ctxTurns.push({ role:'user', content: question }); ctxTurns.push({ role:'assistant', content: store[id].answer }); }
     }
@@ -846,8 +866,9 @@ async function doScreenshot() {
   statusEl.textContent = 'capturing screen…';
   const r = await window.api.captureScreen();
   if (!r.ok) { statusEl.textContent = 'screenshot failed'; return; }
-  statusEl.textContent = 'reading screen…';
   const q = 'Solve the coding/technical problem shown on screen.';
+  if (document.getElementById('ocrOnly').checked) { askViaOcr(q, CODING_INSTR); return; }
+  statusEl.textContent = 'reading screen…';
   ask(q, r.b64, CODING_INSTR);
 }
 document.getElementById('shot').onclick = doScreenshot;
