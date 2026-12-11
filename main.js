@@ -122,11 +122,11 @@ function createWindow() {
 const PAY_URL = process.env.TALKBINI_PAY_URL || 'https://talkbini.com/pay/';
 let payWin = null;
 
-async function buyPack() {
+async function buyPack(packId) {
   if (payWin && !payWin.isDestroyed()) { payWin.focus(); return { ok: false, pending: true }; }
   let order;
   try {
-    const res = await auth.callFunction('checkout', { action: 'create' });
+    const res = await auth.callFunction('checkout', { action: 'create', pack: packId === 'h1' ? 'h1' : 'h12' });
     if (!res.ok) return { ok: false, error: await auth.errorOf(res) };
     order = await res.json();
   } catch (e) { return { ok: false, error: e.message }; }
@@ -161,7 +161,7 @@ async function buyPack() {
     };
     payWin.webContents.on('did-navigate-in-page', onUrl);
     payWin.on('closed', () => { payWin = null; resolve(result || { ok: false, cancelled: true }); });
-    const q = new URLSearchParams({ key: order.key_id, order: order.order_id, amount: String(order.amount) });
+    const q = new URLSearchParams({ key: order.key_id, order: order.order_id, amount: String(order.amount), desc: order.description || '' });
     payWin.loadURL(PAY_URL + '?' + q.toString());
   });
 }
@@ -182,7 +182,7 @@ async function showReceipt(r) {
     + 'button{font:inherit;padding:8px 18px;border-radius:99px;border:0;background:#7c3aed;color:#fff;cursor:pointer}@media print{button{display:none}}</style></head><body>'
     + '<h1>Payment receipt</h1><p class="muted">TalkBini · talkbini.com</p><table>'
     + row('Billed to', email) + row('Date', when)
-    + row('Item', '12-hour pack (' + r.minutes + ' minutes of TalkBini live help)')
+    + row('Item', (Number(r.minutes) === 60 ? '1-hour pack' : Number(r.minutes) === 720 ? '12-hour pack' : r.minutes + '-minute pack') + ' (' + r.minutes + ' minutes of TalkBini live help)')
     + row('Payment ID', r.razorpay_payment_id || '–') + row('Order ID', r.razorpay_order_id)
     + '<tr><th>Status</th><td class="paid">Paid</td></tr>'
     + '<tr class="total"><th>Amount paid</th><td>' + esc(amount) + '</td></tr></table>'
@@ -317,7 +317,7 @@ app.whenReady().then(() => {
 
   // ---- Billing: buy the 12-hour pack and see past payments, inside the app ----
   ipcMain.handle('billing-list', () => auth.listPurchases());
-  ipcMain.handle('billing-buy', () => buyPack());
+  ipcMain.handle('billing-buy', (_e, packId) => buyPack(packId));
   ipcMain.handle('billing-receipt', async (_e, row) => { await showReceipt(row); return { ok: true }; });
 
   ipcMain.handle('get-key', () => process.env.DEEPGRAM_API_KEY || '');

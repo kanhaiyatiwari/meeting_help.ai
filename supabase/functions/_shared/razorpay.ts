@@ -1,7 +1,13 @@
 // Razorpay helpers shared by `checkout` and `razorpay-webhook`.
 // Keys live only in Supabase Edge Function secrets, never in the app or website.
 
-export const PACK = { amountPaise: 160000, currency: "INR", minutes: 720, label: "12-hour pack (720 minutes)" };
+export const CURRENCY = "INR";
+// The packs on sale. Prices are fixed here on the server; the browser/app only sends the pack id.
+export const PACKS: Record<string, { amountPaise: number; minutes: number; label: string }> = {
+  h1: { amountPaise: 30000, minutes: 60, label: "1-hour pack (60 minutes)" },
+  h12: { amountPaise: 159900, minutes: 720, label: "12-hour pack (720 minutes)" },
+};
+export const DEFAULT_PACK = "h12";
 
 export function keys() {
   const id = (Deno.env.get("RAZORPAY_KEY_ID") || "").trim();

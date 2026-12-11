@@ -110,6 +110,8 @@
   body.capture-hidden #shield { display: inline-flex; }
   #head .spacer { flex: 1; }
   #acctBtn { height: 30px; border-radius: 999px; padding: 0 12px; font-size: 12px; }
+  .buybox.popular { border: 2px solid #7c3aed; }
+  .pop-flag { display: inline-block; font-size: 11px; font-weight: 800; padding: 2px 9px; border-radius: 99px; background: #7c3aed; color: #fff; margin-bottom: 4px; }
   .buybox { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 14px 0 6px; padding: 12px 14px; border: 1px solid rgba(124, 58, 237, .35); border-radius: 12px; }
   .acct-note { min-height: 18px; margin: 4px 0 14px; font-weight: 600; }
   .bill-list { margin: 8px 0 4px; }
@@ -879,8 +881,8 @@ async function canUse() {
   await refreshAuth();
   if (!authState.user) return false;
   const p = authState.plan;
-  if (!p || p.status !== 'active') { statusEl.textContent = '⚠ Your plan is not active. Open Account (top bar) → Buy 12 hours.'; return false; }
-  if (p.minutesLeft <= 0) { statusEl.textContent = '⚠ No minutes left on your plan. Open Account (top bar) → Buy 12 hours.'; return false; }
+  if (!p || p.status !== 'active') { statusEl.textContent = '⚠ Your plan is not active. Open Account (top bar) → Buy a pack.'; return false; }
+  if (p.minutesLeft <= 0) { statusEl.textContent = '⚠ No minutes left on your plan. Open Account (top bar) → Buy a pack.'; return false; }
   return true;
 }
 
@@ -947,8 +949,10 @@ async function showAccount() {
     + 'Email: ' + esc(authState.user.email) + '<br>'
     + 'Plan: ' + esc(planLabel(p)) + '<br>'
     + (p ? 'Used: ' + p.minutesUsed + ' of ' + p.minutesQuota + ' min<br>' : '')
-    + '<div class="buybox"><div><b>12-hour pack</b><br><span style="opacity:.75">₹1,600 one-time · 720 minutes added to your balance</span></div>'
+    + '<div class="buybox popular"><div><span class="pop-flag">Most popular · Save 56%</span><br><b>12 hours</b> · ₹1,599 <s style="opacity:.55">₹3,600</s><br><span style="opacity:.75">720 minutes · ₹133/hour</span></div>'
     + '<button class="btn primary" id="acctBuy">Buy 12 hours</button></div>'
+    + '<div class="buybox"><div><b>1 hour</b> · ₹300<br><span style="opacity:.75">60 minutes · quick top-up</span></div>'
+    + '<button class="btn" id="acctBuy1">Buy 1 hour</button></div>'
     + '<div id="acctNote" class="acct-note">' + esc(acctNote) + '</div>'
     + '<b>Billing history</b> <span id="billTotal" style="opacity:.7"></span>'
     + '<div id="billList" class="bill-list"><div style="opacity:.7">Loading…</div></div>'
@@ -960,7 +964,8 @@ async function showAccount() {
     restoreAnswers();
     await refreshAuth();
   };
-  document.getElementById('acctBuy').onclick = buyPack;
+  document.getElementById('acctBuy').onclick = () => buyPack('h12');
+  document.getElementById('acctBuy1').onclick = () => buyPack('h1');
   const r = await window.api.billing.list();
   const list = document.getElementById('billList');
   if (!list) return;
@@ -972,19 +977,20 @@ async function showAccount() {
   r.rows.forEach((x) => {
     const item = document.createElement('div');
     item.className = 'bill-item';
-    item.innerHTML = '<div><b>12-hour pack · ' + esc(x.minutes) + ' min</b><br><span style="opacity:.75">' + esc(when(x.paid_at)) + '</span><br>'
+    item.innerHTML = '<div><b>' + (Number(x.minutes) === 60 ? '1-hour pack' : Number(x.minutes) === 720 ? '12-hour pack' : esc(x.minutes) + ' min pack') + ' · ' + esc(x.minutes) + ' min</b><br><span style="opacity:.75">' + esc(when(x.paid_at)) + '</span><br>'
       + '<span class="bill-id">' + esc(x.razorpay_payment_id || '') + '</span></div>'
       + '<div class="bill-side"><span class="bill-paid">Paid</span><b>' + esc(money(x.amount_paise)) + '</b><button class="btn">Receipt</button></div>';
     item.querySelector('button').onclick = () => window.api.billing.receipt(x);
     list.appendChild(item);
   });
 }
-async function buyPack() {
-  const btn = document.getElementById('acctBuy');
-  if (btn) { btn.disabled = true; btn.textContent = 'Opening payment…'; }
+async function buyPack(packId) {
+  const btn = document.getElementById(packId === 'h1' ? 'acctBuy1' : 'acctBuy');
+  document.querySelectorAll('#acctBuy,#acctBuy1').forEach((b) => { b.disabled = true; });
+  if (btn) btn.textContent = 'Opening payment…';
   acctNote = '';
-  const r = await window.api.billing.buy();
-  if (r.ok) acctNote = '✓ Payment done! ' + (r.minutes || 720) + ' minutes added.';
+  const r = await window.api.billing.buy(packId);
+  if (r.ok) acctNote = '✓ Payment done! ' + (r.minutes || 0) + ' minutes added.';
   else if (r.cancelled) acctNote = 'Payment not finished. No money was taken.';
   else if (r.pending) acctNote = 'The payment window is already open.';
   else acctNote = (r.paid ? 'Payment received. ' + r.error + ' Minutes will appear shortly; if not, email support@talkbini.com.' : r.error);

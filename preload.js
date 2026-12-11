@@ -29,7 +29,7 @@ contextBridge.exposeInMainWorld('api', {
   maximize: () => ipcRenderer.invoke('win-maximize'),
   billing: {
     list: () => ipcRenderer.invoke('billing-list'),
-    buy: () => ipcRenderer.invoke('billing-buy'),
+    buy: (packId) => ipcRenderer.invoke('billing-buy', packId),
     receipt: (row) => ipcRenderer.invoke('billing-receipt', row),
   },
   auth: {
