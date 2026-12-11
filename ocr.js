@@ -44,29 +44,46 @@ function ensureScript() {
 }
 
 // Rebuild line breaks and code indentation from each piece's position on screen.
-// The OCR sometimes splits one visual row into several pieces; join those back together.
+// Pieces stay in the OCR's own reading order (so side-by-side columns do not get mixed);
+// only neighbours on the same row with a small gap are joined (the OCR sometimes splits one row).
 function layout(pieces) {
   const widths = pieces.filter((l) => l.t.length >= 6 && l.w > 0).map((l) => l.w / l.t.length).sort((a, b) => a - b);
   const charW = widths.length ? widths[Math.floor(widths.length / 2)] : 8;
-  const minX = Math.min(...pieces.map((l) => l.x));
-  const sorted = [...pieces].sort((a, b) => a.y - b.y || a.x - b.x);
+
   const rows = [];
-  for (const p of sorted) {
-    const row = rows.find((r) => Math.abs((r.y + r.h / 2) - (p.y + p.h / 2)) < Math.min(r.h, p.h) * 0.45);
-    if (row) { row.items.push(p); row.h = Math.max(row.h, p.h); } else rows.push({ y: p.y, h: p.h, items: [p] });
+  for (const p of pieces) {
+    const prev = rows[rows.length - 1];
+    const last = prev && prev.items[prev.items.length - 1];
+    const sameRow = last && Math.abs((last.y + last.h / 2) - (p.y + p.h / 2)) < Math.min(last.h, p.h) * 0.45;
+    const gap = last ? p.x - (last.x + last.w) : 0;
+    if (sameRow && gap > -3 && gap < charW * 6) prev.items.push(p);
+    else rows.push({ items: [p], y: p.y, h: p.h, x: p.x });
   }
-  rows.sort((a, b) => a.y - b.y);
-  return rows.map((r) => {
-    r.items.sort((a, b) => a.x - b.x);
-    let line = ' '.repeat(Math.max(0, Math.min(40, Math.round((r.items[0].x - minX) / charW))));
-    let cursor = r.items[0].x;
-    for (const it of r.items) {
-      const gap = Math.round((it.x - cursor) / charW);
-      line += (line.trim() ? ' '.repeat(Math.max(1, Math.min(12, gap))) : '') + it.t;
-      cursor = it.x + it.w;
+
+  // Blocks of nearby lines (one column / one editor); indentation is measured inside a block.
+  const blocks = [];
+  for (const r of rows) {
+    const b = blocks[blocks.length - 1];
+    const lastRow = b && b.rows[b.rows.length - 1];
+    const sameBlock = lastRow && r.y >= lastRow.y - lastRow.h && Math.abs(r.x - lastRow.x) < charW * 40;
+    if (sameBlock) { b.rows.push(r); b.minX = Math.min(b.minX, r.x); } else blocks.push({ rows: [r], minX: r.x });
+  }
+
+  const out = [];
+  for (const b of blocks) {
+    for (const r of b.rows) {
+      let line = ' '.repeat(Math.max(0, Math.min(40, Math.round((r.x - b.minX) / charW))));
+      let cursor = r.items[0].x;
+      r.items.forEach((it, i) => {
+        const gap = Math.round((it.x - cursor) / charW);
+        line += (i ? ' '.repeat(Math.max(1, Math.min(12, gap))) : '') + it.t;
+        cursor = it.x + it.w;
+      });
+      out.push(line);
     }
-    return line;
-  }).join('\n');
+    out.push('');
+  }
+  return out.join('\n').trim();
 }
 
 /** pngBuffer: PNG bytes. Resolves { ok, text } or { ok:false, error }. */
@@ -89,12 +106,13 @@ function recognize(pngBuffer, timeoutMs = 20000) {
     ps.on('close', () => {
       clearTimeout(timer);
       try {
-        const j = JSON.parse(out.trim());
+        // Icons on screen come back as control characters (e.g. a bell), which break JSON: drop them.
+        const j = JSON.parse(out.replace(/[\u0000-\u001F\u007F]/g, ' ').trim());
         if (j.error === 'no-language') return done({ ok: false, error: 'Windows has no OCR language installed.' });
         const lines = (j.lines || []).filter((l) => l && l.t && l.t.trim());
         if (!lines.length) return done({ ok: false, error: 'No text found on screen.' });
         done({ ok: true, text: layout(lines) });
-      } catch { done({ ok: false, error: 'OCR failed. ' + String(err).slice(0, 160) }); }
+      } catch { done({ ok: false, error: 'OCR failed. ' + (String(err).slice(0, 160) || 'Unreadable result.') }); }
     });
   });
 }
