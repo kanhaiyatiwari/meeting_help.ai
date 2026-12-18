@@ -10,7 +10,9 @@
   /* ---------- tokens ---------- */
   :root {
     color-scheme: light;
-    --bg: linear-gradient(160deg, #f6f3ff 0%, #eee9ff 45%, #e8eefe 100%);
+    --alpha: .92;
+    --bg: rgba(246, 244, 255, var(--alpha));
+    --bg-solid: #f6f4ff;
     --edge: rgba(109, 40, 217, .22);
     --surface: rgba(255, 255, 255, .78);
     --surface-2: rgba(255, 255, 255, .55);
@@ -20,11 +22,11 @@
     --ink: #17122e;
     --ink-2: #2f2a52;
     --muted: #5f5b80;
-    --faint: #7c7899;
+    --faint: #6b6789;
     --accent: #6d34e6;
     --accent-ink: #5b21b6;
     --accent-soft: rgba(109, 52, 230, .1);
-    --accent-grad: linear-gradient(135deg, #7c3aed 0%, #5b4cf0 55%, #3b7bf5 100%);
+    --accent-grad: linear-gradient(135deg, #8b3cf7 0%, #6d3ae8 100%);
     --live: #16a34a;
     --live-soft: rgba(22, 163, 74, .12);
     --danger: #dc2626;
@@ -34,19 +36,20 @@
     --r: 14px;
     font-family: "Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif;
   }
-  body.dark {
+  body.dark, #authView, #onboard {
     color-scheme: dark;
-    --bg: linear-gradient(160deg, #15121f 0%, #191530 55%, #121826 100%);
+    --bg: rgba(23, 23, 30, var(--alpha));
+    --bg-solid: #17171e;
     --edge: rgba(167, 139, 250, .22);
-    --surface: rgba(32, 27, 52, .82);
+    --surface: rgba(255, 255, 255, .04);
     --surface-2: rgba(255, 255, 255, .05);
-    --surface-solid: #221d38;
-    --line: rgba(196, 181, 253, .12);
-    --line-2: rgba(196, 181, 253, .22);
+    --surface-solid: #24242e;
+    --line: rgba(255, 255, 255, .11);
+    --line-2: rgba(255, 255, 255, .2);
     --ink: #f1eefc;
     --ink-2: #ddd7f5;
     --muted: #aaa3cc;
-    --faint: #8d86b3;
+    --faint: #9b95c2;
     --accent: #a78bfa;
     --accent-ink: #c4b5fd;
     --accent-soft: rgba(167, 139, 250, .16);
@@ -62,7 +65,7 @@
   html, body { margin: 0; height: 100%; }
   body {
     background: var(--bg); color: var(--ink);
-    border: 1px solid var(--edge); border-radius: 16px; overflow: hidden;
+    border: 1px solid var(--edge); border-radius: 12px; overflow: hidden;
     display: flex; flex-direction: column; height: 100vh;
     font-size: 14px; -webkit-font-smoothing: antialiased;
   }
@@ -86,7 +89,7 @@
   .btn:hover { border-color: var(--line-2); background: var(--surface); }
   .btn:active { transform: translateY(1px); }
   .btn:disabled { opacity: .45; cursor: default; transform: none; }
-  .btn.primary { background: var(--accent-grad); color: #fff; border-color: transparent; box-shadow: 0 4px 10px -6px rgba(30, 16, 60, .55), inset 0 1px 0 rgba(255,255,255,.22); }
+  .btn.primary { background: var(--accent-grad); color: #fff; border-color: transparent; box-shadow: 0 4px 10px -6px rgba(0, 0, 0, .4), inset 0 1px 0 rgba(255,255,255,.22); }
   .btn.primary:hover { filter: brightness(1.06); }
   .btn.ghost { background: transparent; box-shadow: none; border-color: transparent; color: var(--muted); }
   .btn.ghost:hover { background: var(--accent-soft); color: var(--ink); }
@@ -134,7 +137,7 @@
   .field { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: var(--muted); }
   select, .s-in, .s-ta, #typed { -webkit-app-region: no-drag; }
   select { height: 34px; padding: 0 28px 0 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface-solid) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237c7899' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") right 8px center / 14px no-repeat; appearance: none; font-size: 13px; font-weight: 600; color: var(--ink-2); cursor: pointer; }
-  body.dark select option { background: #221d38; }
+  body.dark select option { background: #24242e; }
 
   /* "More" menu: the rarely-changed settings */
   #more { position: relative; }
@@ -144,7 +147,7 @@
   .menu {
     position: absolute; right: 0; top: calc(100% + 8px); z-index: 40; width: 268px;
     background: var(--surface-solid); border: 1px solid var(--line-2); border-radius: var(--r);
-    box-shadow: 0 18px 40px -16px rgba(40, 20, 90, .45); padding: 6px;
+    box-shadow: 0 18px 40px -16px rgba(0, 0, 0, .45); padding: 6px;
   }
   .menu label { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 9px; font-size: 13px; font-weight: 600; color: var(--ink-2); cursor: pointer; }
   .menu label:hover { background: var(--accent-soft); }
@@ -188,6 +191,15 @@
   .hint { padding: 6px 14px 14px; font-size: 13.5px; line-height: 1.55; color: var(--muted); }
   #right .hint { padding-left: 0; }
 
+  /* history */
+  #history { flex: 1; gap: 10px; min-height: 0; padding: 0 12px; }
+  #hLeft { width: 34%; min-width: 180px; }
+  #hRight { flex: 1; padding: 0 20px 18px; }
+  #hRight .colhead { margin: 0 -20px 6px; padding: 8px 14px 6px 20px; text-transform: none; letter-spacing: 0; font-size: 13px; }
+  .qitem small { display: block; color: var(--faint); font-size: 11.5px; font-weight: 600; }
+  .h-q { margin: 14px 0 6px; font-weight: 800; color: var(--accent-ink); }
+  .h-a { padding-bottom: 14px; border-bottom: 1px solid var(--line); }
+
   /* live transcript strip */
   #transcript { font-size: 12px; color: var(--muted); padding: 0 18px; max-height: 56px; overflow: auto; margin-top: 6px; }
   #transcript:empty { display: none; }
@@ -214,28 +226,112 @@
   .s-ta { height: 64px; resize: vertical; font-family: inherit; line-height: 1.45; }
   .s-in::placeholder, .s-ta::placeholder { color: var(--faint); }
 
-  /* ---------- login / signup ---------- */
-  #authView { position: fixed; inset: 0; z-index: 50; display: none; flex-direction: column; background: var(--bg); border-radius: 16px; }
-  #authView .drag { -webkit-app-region: drag; display: flex; justify-content: flex-end; gap: 4px; padding: 10px; }
-  #authView .drag .btn { -webkit-app-region: no-drag; }
-  #authView .drag #authQuit:hover { background: var(--danger); color: #fff; border-color: transparent; }
-  #authCard {
-    margin: auto; width: min(380px, 90%); display: flex; flex-direction: column; gap: 10px; padding: 26px 24px 22px; margin-bottom: 14vh;
-    background: var(--surface-solid); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow);
-  }
-  #authCard .mascot { width: 52px; margin-bottom: 2px; }
-  #authCard h1 { font-size: 22px; margin: 0; letter-spacing: -.02em; }
-  #authCard .sub { font-size: 13px; color: var(--muted); margin: -4px 0 6px; line-height: 1.5; }
+  /* ---------- welcome + first-time setup (four steps, always dark like the artwork) ---------- */
+  #authView, #onboard { position: fixed; inset: 0; display: none; flex-direction: column; overflow: hidden; border-radius: 12px; color: var(--ink);
+    background: radial-gradient(120% 80% at 85% 0%, #3b2f45 0%, transparent 55%), linear-gradient(180deg, #2b2a40 0%, #1d2339 45%, #1a2036 100%); }
+  #authView { z-index: 50; }
+  #onboard { z-index: 45; }
+  body.maxed #authView, body.maxed #onboard { border-radius: 0; }
+  .ob-top { -webkit-app-region: drag; flex: none; display: flex; align-items: center; gap: 12px; margin: 0 16px; padding: 12px 0; border-bottom: 1px solid var(--line-2); }
+  .ob-top button { -webkit-app-region: no-drag; }
+  .ob-brand { display: flex; align-items: center; gap: 9px; font: 900 19px "Nunito", sans-serif; }
+  .ob-brand img { width: 32px; height: 32px; }
+  .ob-steps { flex: 1; display: flex; justify-content: center; align-items: center; gap: 10px; list-style: none; margin: 0; padding: 0; font-size: 13px; font-weight: 600; color: var(--ink-2); }
+  .ob-steps li { display: flex; align-items: center; gap: 8px; }
+  .ob-steps li + li::before { content: ""; width: clamp(10px, 4vw, 42px); height: 1px; background: var(--line-2); margin-right: 2px; }
+  .ob-steps b { width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: rgba(255, 255, 255, .13); font-size: 12px; }
+  .ob-steps li.on b { background: #7c3aed; color: #fff; }
+  .ob-steps li.done b { background: #17603f; color: #7ff0b0; }
+  .ob-win { display: flex; gap: 2px; }
+  #authQuit:hover, #obQuit:hover { background: var(--danger); color: #fff; border-color: transparent; }
+  .ob-main { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 12px; padding: 0 28px; }
+  .ob-art { display: flex; align-items: center; justify-content: center; min-height: 0; }
+  .ob-art img { width: 100%; max-height: 100%; object-fit: contain; pointer-events: none; }
+  .ob-scroll { display: flex; flex-direction: column; overflow: auto; min-height: 0; padding: 14px 4px; }
+  .ob-pane { margin: auto 0; width: 100%; max-width: 440px; display: flex; flex-direction: column; gap: 10px; }
+  .ob-pane h1 { margin: 0; font-size: clamp(22px, 3.6vw, 34px); line-height: 1.15; letter-spacing: -.02em; }
+  .ob-pane h2 { margin: 6px 0 -2px; font-size: 13px; }
+  .ob-pane .sub { color: var(--muted); font-size: 15px; line-height: 1.5; margin: 0 0 6px; }
+  .ob-pane .note { color: var(--muted); font-size: 12.5px; line-height: 1.5; }
+  .ob-pane .s-in, .ob-pane .s-ta, .ob-pane select { background-color: rgba(10, 14, 32, .35); }
+  .ob-cta.btn { height: 48px; justify-content: center; gap: 10px; font-size: 15px; font-weight: 700; border-radius: 12px; flex: none; }
+  .ob-link { background: none; border: none; color: var(--accent-ink); cursor: pointer; font-size: 13px; font-weight: 600; padding: 4px 0; align-self: flex-start; }
+  .ob-pane > .ob-link.mid { align-self: center; }
+  #authCard .btn.google { background: #fff; color: #17122e; border-color: #fff; }
+  #authCard .g-logo { width: 22px; height: 22px; flex: none; }
   #authCard .row { display: flex; gap: 8px; }
   #authCard .row .btn { flex: 1; height: 40px; justify-content: center; font-size: 14px; }
-  #authCard .link { background: none; border: none; color: var(--accent-ink); cursor: pointer; font-size: 12.5px; font-weight: 600; padding: 0; text-align: left; }
-  #authCard .btn.google { height: 42px; justify-content: center; gap: 10px; font-size: 14px; font-weight: 700; background: var(--surface-solid); }
-  #authCard .g-logo { width: 18px; height: 18px; flex: none; }
-  #authCard .or { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 12px; font-weight: 600; margin: 2px 0; }
-  #authCard .or::before, #authCard .or::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+  #authEmailBox { display: none; flex-direction: column; gap: 10px; }
+  #authEmailBox.open { display: flex; }
   #authMsg { font-size: 13px; min-height: 18px; }
   #authMsg.err { color: var(--danger); } #authMsg.ok { color: var(--live); }
+  .ob-legal { flex: none; display: flex; justify-content: center; gap: 6px; padding: 8px 0 12px; }
+  .ob-legal button { background: none; border: 0; color: var(--muted); font-size: 12.5px; cursor: pointer; }
+  .obstep { display: none; }
+  .obstep.on { display: flex; }
+  .ob-q { border: 1px solid var(--accent); border-radius: 12px; padding: 14px 16px; }
+  .ob-q span { color: var(--accent-ink); font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+  .ob-q p { margin: 6px 0 0; font-size: 18px; font-weight: 700; line-height: 1.35; }
+  #obHeard, #obAnswer { display: none; flex: none; overflow: auto; border-radius: 10px; background: rgba(10, 14, 32, .35); padding: 10px 12px; font-size: 13.5px; line-height: 1.55; white-space: pre-wrap; }
+  #obHeard { max-height: 90px; }
+  #obAnswer { max-height: 220px; }
+  #obResult { font-size: 14px; font-weight: 600; min-height: 22px; color: var(--muted); line-height: 1.5; }
+  #obResult.ok { color: var(--live); }
+  #obResult.err { color: var(--danger); }
+  @media (max-width: 760px) { .ob-main { grid-template-columns: minmax(0, 1fr); padding: 0 18px; } .ob-art { display: none; } .ob-pane { margin: auto; }
+    .ob-brand span, .ob-steps span { display: none; } }
 
+  /* a background on <html> keeps the body's colour inside its rounded corners */
+  html { background: rgba(0, 0, 0, .004); }
+  body.maxed { border-radius: 0; }
+  body.maxed .grip { display: none; }
+  .grip { position: fixed; z-index: 1000; -webkit-app-region: no-drag; }
+  .grip[data-edge=n], .grip[data-edge=s] { left: 14px; right: 14px; height: 5px; cursor: ns-resize; }
+  .grip[data-edge=e], .grip[data-edge=w] { top: 14px; bottom: 14px; width: 5px; cursor: ew-resize; }
+  .grip[data-edge=n] { top: 0; } .grip[data-edge=s] { bottom: 0; } .grip[data-edge=e] { right: 0; } .grip[data-edge=w] { left: 0; }
+  .grip[data-edge=nw], .grip[data-edge=ne], .grip[data-edge=sw], .grip[data-edge=se] { width: 14px; height: 14px; }
+  .grip[data-edge=nw] { top: 0; left: 0; cursor: nwse-resize; } .grip[data-edge=se] { bottom: 0; right: 0; cursor: nwse-resize; }
+  .grip[data-edge=ne] { top: 0; right: 0; cursor: nesw-resize; } .grip[data-edge=sw] { bottom: 0; left: 0; cursor: nesw-resize; }
+
+  /* ---- flat layout: thin dividers instead of boxes ---- */
+  #head { border-bottom: 1px solid var(--line); margin: 0 14px; padding-left: 2px; padding-right: 0; }
+  #bar { background: transparent; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; box-shadow: none; margin: 0 14px; padding: 10px 0; }
+  .pane { background: transparent; border: 0; border-radius: 0; box-shadow: none; display: flex; flex-direction: column; overflow: hidden; }
+  #left, #hLeft { border-right: 1px solid var(--line); padding-right: 6px; }
+  .colhead { position: static; background: transparent; text-transform: none; letter-spacing: 0; font-size: 15px; color: var(--ink); flex: none; padding-left: 8px; }
+  #right .colhead { color: var(--accent); margin: 0; padding-left: 0; }
+  #hRight .colhead { margin: 0; padding-left: 0; }
+  #qlist, #hList, #answer, #hBody { flex: 1; overflow: auto; min-height: 0; }
+  #right, #hRight { padding: 0 8px 8px 16px; }
+  .count { background: var(--surface-2); border: 1px solid var(--line); border-radius: 999px; font-size: 12px; padding: 1px 9px; color: var(--muted); }
+  .count:empty { display: none; }
+  .qitem { margin: 4px 4px; padding: 11px 13px; border-radius: 12px; }
+  .qitem time { display: block; font-size: 11.5px; font-weight: 600; color: var(--faint); margin-bottom: 2px; }
+  .qitem.active { border-color: var(--accent); background: var(--accent-soft); }
+  .qtitle { font-size: 21px; line-height: 1.3; font-weight: 800; letter-spacing: -.01em; margin: 0 0 10px; white-space: normal; }
+  .step { display: flex; gap: 12px; margin: 7px 0; white-space: normal; }
+  .step > i { flex: none; width: 23px; height: 23px; border-radius: 50%; background: var(--accent); color: #fff; font-style: normal; font-size: 12px; font-weight: 800; display: flex; align-items: center; justify-content: center; margin-top: 2px; }
+  body.dark .step > i { color: #1b1230; }
+  .acts { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; white-space: normal; }
+  #elapsed { display: none; background: var(--surface-2); border: 1px solid var(--line); color: var(--ink-2); font-variant-numeric: tabular-nums; }
+  body.listening #elapsed { display: inline-flex; }
+  body.listening #livePill i { width: 14px; height: 13px; border-radius: 0; animation: wave .9s ease-in-out infinite;
+    background: linear-gradient(currentColor, currentColor) 0 50% / 2px 45% no-repeat, linear-gradient(currentColor, currentColor) 4px 50% / 2px 100% no-repeat, linear-gradient(currentColor, currentColor) 8px 50% / 2px 65% no-repeat, linear-gradient(currentColor, currentColor) 12px 50% / 2px 35% no-repeat; }
+  @keyframes wave { 50% { transform: scaleY(.55); } }
+  .opac { display: inline-flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 600; color: var(--muted); -webkit-app-region: no-drag; }
+  .opac input { width: 90px; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 7px; }
+  .chips .btn { height: 30px; font-size: 12.5px; }
+  .chips .btn.on { background: var(--accent-soft); border-color: var(--accent); color: var(--ink); }
+
+  #bar { gap: 6px; }
+  #bar .btn { padding: 0 11px; }
+  #bar .btn.icon { padding: 0; }
+  #start { padding: 0 15px; }
+  .opac input { width: 70px; }
+  @media (max-width: 1080px) { .opac > span:first-child, #bar .field { font-size: 0; gap: 0; } #bar .sep { display: none; } }
+  @media (max-width: 620px) { #acctLabel { display: none; } #bar .btn { padding: 0 9px; } #head { gap: 6px; } #elapsed { display: none !important; } }
   @media (max-width: 720px) {
     #left { width: 38%; min-width: 160px; }
     .hide-sm { display: none !important; }
@@ -244,6 +340,46 @@
 </style>
 </head>
 <body>
+  <div class="grip" data-edge="n"></div><div class="grip" data-edge="s"></div><div class="grip" data-edge="e"></div><div class="grip" data-edge="w"></div>
+  <div class="grip" data-edge="nw"></div><div class="grip" data-edge="ne"></div><div class="grip" data-edge="sw"></div><div class="grip" data-edge="se"></div>
+  <div id="onboard">
+    <div class="ob-top">
+      <div class="ob-brand"><img src="logo-mark.svg" alt="" /><span>Talkbini</span></div>
+      <ol class="ob-steps"><li class="done"><b>✓</b><span>Sign in</span></li><li class="on"><b>2</b><span>About you</span></li><li class=""><b>3</b><span>Test</span></li></ol>
+      <div class="ob-win">
+        <button id="obMin" class="btn icon ghost" title="Minimize"><svg class="i"><use href="#i-min"/></svg></button>
+        <button id="obMax" class="btn icon ghost" title="Maximize / restore"><svg class="i" style="width:14px;height:14px"><use href="#i-max"/></svg></button>
+        <button id="obQuit" class="btn icon ghost" title="Hide (Ctrl+Alt+B). Ctrl+Alt+X opens it again."><svg class="i"><use href="#i-close"/></svg></button>
+      </div>
+    </div>
+    <div class="ob-main">
+      <div class="ob-art"><img id="obArt" src="assets/ob-hello.webp" alt="" /></div>
+      <div class="ob-scroll">
+        <div class="ob-pane obstep" data-step="1">
+          <h1>Tell us about you</h1>
+          <p class="sub">Answers will use your language and experience, and your tech words are heard better.</p>
+          <h2>Your role</h2><input id="obRole" class="s-in" placeholder="e.g. Java backend developer" />
+          <h2>Experience</h2><div class="chips" id="obExp"><button class="btn">Fresher</button><button class="btn">1-3 years</button><button class="btn">3-6 years</button><button class="btn">6+ years</button></div>
+          <h2>Main programming language</h2><div class="chips" id="obLang"><button class="btn">Java</button><button class="btn">Python</button><button class="btn">JavaScript</button><button class="btn">TypeScript</button><button class="btn">C#</button><button class="btn">C++</button><button class="btn">Go</button></div>
+          <h2>Tech stack</h2><input id="obStack" class="s-in" placeholder="e.g. Spring Boot, Kafka, MySQL, React, AWS" />
+          <h2>Projects and background (optional)</h2><textarea id="obBg" class="s-ta" placeholder="A few lines about what you built. Used for questions like 'tell me about your project'."></textarea>
+          <button id="obSave" class="btn primary ob-cta">Continue →</button>
+          <button id="obSkip" class="ob-link mid">Skip for now</button>
+        </div>
+        <div class="ob-pane obstep" data-step="2">
+          <h1>Test listening</h1>
+          <p class="sub">We play a question through your speakers, the way an interviewer would ask it. TalkBini should hear it and answer.</p>
+          <div class="ob-q"><span><svg class="i"><use href="#i-q"/></svg>Test question</span><p>What is the difference between a list and a set?</p></div>
+          <div id="obHeard"></div>
+          <div id="obAnswer"></div>
+          <div id="obResult" role="status"></div>
+          <button id="obTest" class="btn primary ob-cta">Play test question</button>
+          <div class="note">Turn your volume up. The test uses a few seconds of your plan's minutes.</div>
+          <button id="obDone" class="ob-link mid">Skip to TalkBini →</button>
+        </div>
+      </div>
+    </div>
+  </div>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
     <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z" fill="currentColor" stroke="none"/></symbol>
     <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2.5" fill="currentColor" stroke="none"/></symbol>
@@ -251,6 +387,7 @@
     <symbol id="i-phone" viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18h2"/></symbol>
     <symbol id="i-setup" viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></symbol>
     <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/><circle cx="19" cy="12" r="1.4" fill="currentColor"/></symbol>
+    <symbol id="i-history" viewBox="0 0 24 24"><path d="M3.5 9A9 9 0 1 1 3 12M3 4v5h5M12 8v4l3 2"/></symbol>
     <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
     <symbol id="i-theme" viewBox="0 0 24 24"><path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10z"/></symbol>
     <symbol id="i-min" viewBox="0 0 24 24"><path d="M6 12h12"/></symbol>
@@ -263,31 +400,44 @@
   </svg>
 
   <div id="authView">
-    <div class="drag">
-      <button id="authMin" class="btn icon ghost" title="Minimize"><svg class="i"><use href="#i-min"/></svg></button>
-      <button id="authMax" class="btn icon ghost" title="Maximize / restore"><svg class="i" style="width:14px;height:14px"><use href="#i-max"/></svg></button>
-      <button id="authQuit" class="btn icon ghost" title="Hide (Ctrl+Alt+B). Ctrl+Alt+X opens it again."><svg class="i"><use href="#i-close"/></svg></button>
-    </div>
-    <div id="authCard">
-      <img class="mascot" src="logo-mark.svg" alt="" />
-      <h1>Welcome to TalkBini</h1>
-      <div class="sub">Log in or create a free account to start. New accounts get a free trial.</div>
-      <button id="authGoogle" class="btn google"><svg class="g-logo" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Continue with Google</button>
-      <div class="or"><span>or use email</span></div>
-      <input id="authEmail" class="s-in" type="email" placeholder="Email" autocomplete="email" />
-      <input id="authPass" class="s-in" type="password" placeholder="Password (min 6 characters)" autocomplete="current-password" />
-      <div class="row">
-        <button id="authLogin" class="btn primary">Log in</button>
-        <button id="authSignup" class="btn">Create account</button>
+    <div class="ob-top">
+      <div class="ob-brand"><img src="logo-mark.svg" alt="" /><span>Talkbini</span></div>
+      <ol class="ob-steps"><li class="on"><b>1</b><span>Sign in</span></li><li class=""><b>2</b><span>About you</span></li><li class=""><b>3</b><span>Test</span></li></ol>
+      <div class="ob-win">
+        <button id="authMin" class="btn icon ghost" title="Minimize"><svg class="i"><use href="#i-min"/></svg></button>
+        <button id="authMax" class="btn icon ghost" title="Maximize / restore"><svg class="i" style="width:14px;height:14px"><use href="#i-max"/></svg></button>
+        <button id="authQuit" class="btn icon ghost" title="Hide (Ctrl+Alt+B). Ctrl+Alt+X opens it again."><svg class="i"><use href="#i-close"/></svg></button>
       </div>
-      <button id="authForgot" class="link">Forgot password?</button>
-      <div id="authMsg"></div>
     </div>
+    <div class="ob-main">
+      <div class="ob-art"><img src="assets/ob-hello.webp" alt="" /></div>
+      <div class="ob-scroll">
+        <div id="authCard" class="ob-pane">
+          <h1>Welcome to Talkbini</h1>
+          <p class="sub">Get live help in interviews and meetings. New accounts get a free trial.</p>
+          <button id="authGoogle" class="btn google ob-cta"><svg class="g-logo" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Continue with Google</button>
+          <div class="note">Sign-in opens in your browser.</div>
+          <button id="authMore" class="ob-link" aria-expanded="false">Trouble signing in? Use email</button>
+          <div id="authEmailBox">
+            <input id="authEmail" class="s-in" type="email" placeholder="Email" autocomplete="email" />
+            <input id="authPass" class="s-in" type="password" placeholder="Password (min 6 characters)" autocomplete="current-password" />
+            <div class="row">
+              <button id="authLogin" class="btn primary">Log in</button>
+              <button id="authSignup" class="btn">Create account</button>
+            </div>
+            <button id="authForgot" class="ob-link">Forgot password?</button>
+          </div>
+          <div id="authMsg" role="status"></div>
+        </div>
+      </div>
+    </div>
+    <div class="ob-legal"><button data-page="terms">Terms of Use</button><button data-page="privacy">Privacy Policy</button></div>
   </div>
 
   <header id="head">
     <div class="brand"><img src="logo-mark.svg" alt="" /><span>Talk<b>bini</b></span></div>
     <span class="pill" id="livePill"><i></i><span id="liveText">Ready</span></span>
+    <span class="pill" id="elapsed">00:00</span>
     <span class="pill hide-sm" id="shield" title="TalkBini is left out of screen shares and recordings"><svg class="i" style="width:13px;height:13px"><use href="#i-lock"/></svg>Hidden from screen share</span>
     <span class="spacer"></span>
     <button id="acctBtn" class="btn" style="display:none" title="Your account"><svg class="i" style="width:14px;height:14px"><use href="#i-user"/></svg><span id="acctLabel">Account</span></button>
@@ -304,6 +454,7 @@
     <button id="shot" class="btn" title="Answer what's on screen (Ctrl+Shift+S)"><svg class="i"><use href="#i-screen"/></svg>Read screen</button>
     <button id="phone" class="btn" title="Use your phone as the remote"><svg class="i"><use href="#i-phone"/></svg>Phone</button>
     <button id="setupBtn" class="btn" title="Company, role and stack for better answers"><svg class="i"><use href="#i-setup"/></svg>Setup</button>
+    <button id="histBtn" class="btn" title="Past interviews, and what TalkBini knows about you"><svg class="i"><use href="#i-history"/></svg>History</button>
     <span class="spacer"></span>
     <label class="field" title="Language of the answer">Answer
       <select id="ansLang">
@@ -313,6 +464,9 @@
         <option value="hinglish">Hinglish</option>
       </select>
     </label>
+    <span class="opac" title="How see-through the background is">
+      <span>Opacity</span><input id="op" type="range" min="0.6" max="1" step="0.02" value="0.92" /><span id="opVal">92%</span>
+    </span>
     <details id="more">
       <summary class="btn icon" title="More settings"><svg class="i"><use href="#i-more"/></svg></summary>
       <div class="menu">
@@ -324,8 +478,6 @@
         <button type="button" id="quitFull" class="menu-btn">Quit completely<small>Closes TalkBini fully. Ctrl+Alt+X will not reopen it until you start it again.</small></button>
         <label title="For testing: skip the AI vision models and read the screen with Windows OCR."><input type="checkbox" id="ocrOnly" /><span>Screen reading: OCR only<small>Test mode. Reads text from the screen on this PC</small></span></label>
         <label><input type="checkbox" id="mictest" /><span>Answer my mic too<small>For testing on your own voice</small></span></label>
-        <hr />
-        <div class="row">Opacity <input id="op" type="range" min="0.3" max="1" step="0.05" value="1" title="Opacity" /></div>
       </div>
     </details>
   </div>
@@ -334,6 +486,8 @@
     <div class="intro">Fill this before the interview. TalkBini uses it to tailor every answer to the company, role and tech stack. Saved automatically.</div>
     <input id="s_company" placeholder="Company (e.g. NPCI)" class="s-in" />
     <input id="s_role" placeholder="Role / seniority (e.g. Senior Java Backend)" class="s-in" />
+    <input id="s_exp" placeholder="Experience (e.g. 3-6 years)" class="s-in" />
+    <input id="s_lang" placeholder="Main programming language (e.g. Java)" class="s-in" />
     <input id="s_stack" placeholder="Tech stack (e.g. Java, Spring Boot, Kafka, Microservices, SQL)" class="s-in" />
     <textarea id="s_topics" placeholder="Topics likely to be asked (e.g. system design, concurrency, REST APIs, DSA)" class="s-ta"></textarea>
     <textarea id="s_bg" placeholder="Your background / key projects / experience (short, used for behavioral answers)" class="s-ta" style="height:90px"></textarea>
@@ -347,13 +501,23 @@
     </div>
   </div>
 
+  <div id="history" style="display:none">
+    <div id="hLeft" class="pane">
+      <div class="colhead"><svg class="i"><use href="#i-history"/></svg>Interviews</div>
+      <div id="hList"></div>
+    </div>
+    <div id="hRight" class="pane">
+      <div class="colhead"><svg class="i"><use href="#i-spark"/></svg><span id="hTitle">History</span><span style="flex:1"></span><button id="hBack" class="btn">Back to interview</button></div>
+      <div id="hBody" class="a"></div>
+    </div>
+  </div>
   <div id="cols">
     <div id="left" class="pane">
-      <div class="colhead"><svg class="i"><use href="#i-q"/></svg>Questions</div>
+      <div class="colhead">Questions <span class="count" id="qcount"></span></div>
       <div id="qlist"><div class="hint">Interviewer ke questions yahan aayenge. Kisi par click karke answer dekho.</div></div>
     </div>
     <div id="right" class="pane">
-      <div class="colhead"><svg class="i"><use href="#i-spark"/></svg>Answer</div>
+      <div class="colhead"><svg class="i"><use href="#i-spark"/></svg>Live answer</div>
       <div id="answer" class="a"><div class="hint">Yahan selected question ka answer stream hoga.</div></div>
     </div>
   </div>
@@ -361,7 +525,7 @@
   <div id="inputbar">
     <div class="askwrap">
       <svg class="i"><use href="#i-spark"/></svg>
-      <input id="typed" placeholder="Type a question or follow-up… (Enter)" />
+      <input id="typed" placeholder="Ask a follow-up… (Enter)" />
     </div>
     <button id="send" class="btn primary"><svg class="i"><use href="#i-send"/></svg>Send</button>
   </div>
@@ -378,13 +542,37 @@ let askSeq = 0;
 const store = {};        // id -> { question, answer, el }
 let activeId = null;
 
-document.getElementById('op').addEventListener('input', e => window.api.setOpacity(parseFloat(e.target.value)));
+const op = document.getElementById('op');
+function applyAlpha(v) {
+  document.documentElement.style.setProperty('--alpha', v);
+  op.value = v;
+  document.getElementById('opVal').textContent = Math.round(v * 100) + '%';
+  try { localStorage.setItem('alpha', v); } catch {}
+}
+op.addEventListener('input', () => applyAlpha(parseFloat(op.value)));
+applyAlpha(parseFloat(localStorage.getItem('alpha')) || 0.92);
+// Edge and corner resizing (a transparent window has none of its own).
+document.querySelectorAll('.grip').forEach((g) => {
+  g.addEventListener('pointerdown', (e) => { if (e.button !== 0) return; g.setPointerCapture(e.pointerId); window.api.resizeStart(g.dataset.edge); });
+  for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) g.addEventListener(type, () => window.api.resizeEnd());
+});
+window.api.onMaximized((v) => document.body.classList.toggle('maxed', v));
 // "Hidden from screen share" badge in the header follows the Hide checkbox.
 function syncShield() { document.body.classList.toggle('capture-hidden', document.getElementById('hide').checked); }
 syncShield();
 document.getElementById('hide').addEventListener('change', e => { window.api.setCaptureHidden(e.target.checked); syncShield(); });
 // Live / Ready pill in the header.
-function setLive(on) { document.body.classList.toggle('listening', on); document.getElementById('liveText').textContent = on ? 'Listening' : 'Ready'; }
+let liveSince = 0;
+let liveTimer = null;
+function setLive(on) {
+  document.body.classList.toggle('listening', on);
+  document.getElementById('liveText').textContent = on ? 'Listening' : 'Ready';
+  if (on && !liveTimer) {
+    liveSince = Date.now();
+    const show = () => { const t = Math.floor((Date.now() - liveSince) / 1000); document.getElementById('elapsed').textContent = String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0'); };
+    show(); liveTimer = setInterval(show, 1000);
+  } else if (!on) { clearInterval(liveTimer); liveTimer = null; }
+}
 // Close the More menu when clicking anywhere else.
 document.addEventListener('click', (e) => { const m = document.getElementById('more'); if (m.open && !m.contains(e.target)) m.open = false; });
 document.getElementById('skiptb').addEventListener('change', e => window.api.setSkipTaskbar(e.target.checked));
@@ -403,9 +591,9 @@ document.getElementById('quitFull').addEventListener('click', () => window.api.q
 document.getElementById('min').addEventListener('click', () => window.api.minimize());
 document.getElementById('max').addEventListener('click', () => window.api.maximize());
 // Theme toggle (remembers choice). Default = light.
-function applyTheme(t) { document.body.classList.toggle('dark', t === 'dark'); try { localStorage.setItem('theme', t); } catch {} }
+function applyTheme(t) { document.body.classList.toggle('dark', t === 'dark'); try { localStorage.setItem('theme2', t); } catch {} }
 document.getElementById('theme').addEventListener('click', () => applyTheme(document.body.classList.contains('dark') ? 'light' : 'dark'));
-try { applyTheme(localStorage.getItem('theme') || 'light'); } catch { applyTheme('light'); }
+try { applyTheme(localStorage.getItem('theme2') || 'dark'); } catch { applyTheme('dark'); }
 
 window.api.onClickThrough((v) => {
   document.getElementById('clickthru').checked = v;
@@ -413,16 +601,19 @@ window.api.onClickThrough((v) => {
 });
 
 // ---- Interview setup (company/role/stack/topics/background) ----
-const SETUP_FIELDS = ['s_company','s_role','s_stack','s_topics','s_bg','s_extra'];
+const SETUP_FIELDS = ['s_company','s_role','s_exp','s_lang','s_stack','s_topics','s_bg','s_extra'];
 function loadSetup() { for (const id of SETUP_FIELDS) { try { const v = localStorage.getItem(id); if (v != null) document.getElementById(id).value = v; } catch {} } }
 function saveSetup() { for (const id of SETUP_FIELDS) { try { localStorage.setItem(id, document.getElementById(id).value); } catch {} } }
 function interviewContext() {
   const g = (id) => document.getElementById(id).value.trim();
   const c = g('s_company'), r = g('s_role'), st = g('s_stack'), t = g('s_topics'), b = g('s_bg'), e = g('s_extra');
-  if (!c && !r && !st && !t && !b && !e) return '';
+  const x = g('s_exp'), l = g('s_lang');
+  if (!c && !r && !st && !t && !b && !e && !x && !l) return '';
   let s = 'INTERVIEW CONTEXT (tailor every answer to this):\n';
   if (c) s += 'Company: ' + c + '\n';
   if (r) s += 'Role: ' + r + '\n';
+  if (x) s += 'Experience: ' + x + '\n';
+  if (l) s += 'Main language: ' + l + '. Write examples and code in ' + l + ' unless the question names another language.\n';
   if (st) s += 'Tech stack (prefer examples/answers in this stack): ' + st + '\n';
   if (t) s += 'Likely topics: ' + t + '\n';
   if (b) s += "Candidate background (use for behavioral/'tell me about' answers): " + b + '\n';
@@ -431,6 +622,7 @@ function interviewContext() {
 }
 function toggleSetup(show) {
   const on = show === undefined ? document.getElementById('setup').style.display === 'none' : show;
+  document.getElementById('history').style.display = 'none';
   document.getElementById('setup').style.display = on ? 'flex' : 'none';
   document.getElementById('cols').style.display = on ? 'none' : 'flex';
 }
@@ -457,8 +649,7 @@ Answer the LATEST question DIRECTLY and on its own terms. Earlier discussion is 
 
 The question comes from live speech-to-text and OFTEN has errors, missing words, or is cut off (Indian accent, long pauses). Work out the INTENDED question and answer that. If it looks cut off, answer the most likely complete question. Never mention the transcription errors. No filler.
 
-TECH WORDS ARE OFTEN MISHEARD. Fix them using the interview context. Common ones:
-"drag / rag / rack / rug" (in an AI, LLM, search or documents context) = RAG (retrieval-augmented generation); "react to drag" can mean "RAG" or "React + RAG"; "victor / vector" = vector; "victor db / vector d b" = vector database; "chunk in / chunky" = chunking; "embed ings / embedding" = embeddings; "lang chain" = LangChain; "pine cone" = Pinecone; "jen ai / gen a i" = GenAI; "l l m / elem" = LLM; "spring boat / spring both" = Spring Boot; "cough car / calf car / cafe car" = Kafka; "micro service" = microservices; "docker / doctor" (in a deploy context) = Docker; "cuban eighties / cube" = Kubernetes; "jenkin / jenkins" = Jenkins; "see i see d / c i c d" = CI/CD; "use effect / use state" = useEffect / useState; "redux / re ducks" = Redux; "j w t" = JWT; "a w s" = AWS; "ec two" = EC2; "s three" = S3; "lambda / lamda" = AWS Lambda or Java lambda depending on context.
+TECH WORDS ARE OFTEN MISHEARD. Fix them using the interview context, e.g. "drag / rag / rack / rug" (AI, search or documents context) = RAG (retrieval-augmented generation); "react to drag" can mean "RAG" or "React + RAG"; "victor" = vector; "chunk in / chunky" = chunking; "embed ings" = embeddings; "doctor" (deploy context) = Docker; "jenkin" = Jenkins; "re ducks" = Redux; "s three" = S3; "lamda" = AWS Lambda or Java lambda depending on context.
 If you corrected the question in a meaningful way, put ONE first line "Q: <the corrected question>" before "Short answer:", so the candidate knows what is being answered.`;
 
 // Terms Deepgram should listen for (nova-3 keyterm prompting) — improves recognition of tech words.
@@ -500,20 +691,45 @@ function render(t) {
     .replace(/^(\s*)[-*] +/gm, '$1• ')).join('');
 }
 
+// "1. …" lines become numbered circles.
+function steps(html) {
+  return html.split(/(<pre>[\s\S]*?<\/pre>)/).map(part => part.startsWith('<pre>') ? part
+    : part.replace(/^[ \t]*(\d{1,2})[.)] +(.+)\n?/gm, '<div class="step"><i>$1</i><span>$2</span></div>')).join('');
+}
+function paint(id) {
+  const item = store[id];
+  let body = item.answer || '…';
+  let title = item.question;
+  const fixed = body.match(/^\s*Q:\s*(.+)\n/); // the AI's corrected wording of the question
+  if (fixed) { title = fixed[1]; body = body.slice(fixed[0].length).replace(/^\s+/, ''); }
+  answerEl.innerHTML = '<h2 class="qtitle">' + esc(title) + '</h2>' + steps(render(body).replace(/^(Short answer|Detailed answer|Interview tip):/gm, '<b class="h">$1</b>'))
+    + (item.done ? '<div class="acts"><button class="btn" data-act="short">Shorten</button><button class="btn" data-act="code">Show code</button><button class="btn" data-act="copy">Copy</button></div>' : '');
+}
+answerEl.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-act]');
+  const item = store[activeId];
+  if (!b || !item) return;
+  if (b.dataset.act === 'copy') { navigator.clipboard.writeText(item.answer); b.textContent = 'Copied'; return; }
+  const instr = b.dataset.act === 'short' ? 'Make it shorter - 2-3 sentences max.' : 'Show complete, correct code with brief comments.';
+  ask(item.question, item.image || null, instr);
+});
 function selectQ(id) {
   activeId = id;
   for (const k in store) store[k].el.classList.toggle('active', k === id);
-  answerEl.innerHTML = render(store[id].answer || '…');
+  paint(id);
 }
 
 function addQuestion(id, question) {
   const el = document.createElement('div');
   el.className = 'qitem';
-  el.textContent = question;
+  const at = document.createElement('time');
+  at.textContent = new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: false });
+  el.append(at, question);
   el.onclick = () => selectQ(id);
   if (qlist.querySelector('.hint')) qlist.innerHTML = '';
   qlist.prepend(el);
   store[id] = { question, answer: '', el };
+  document.getElementById('qcount').textContent = Object.keys(store).length;
   selectQ(id);
 }
 
@@ -532,12 +748,14 @@ async function askViaOcr(question, extraInstr) {
   return true;
 }
 
-async function ask(question, imageB64, extraInstr, fromOcr) {
+// live: set for speech ('more' or 'final'); then resolves to 'answer', 'skip' or 'wait'.
+async function ask(question, imageB64, extraInstr, fromOcr, live) {
   const hasLlm = await window.api.hasLlm();
   if (!hasLlm) { statusEl.textContent = '⚠ Set an LLM key in .env, then restart'; return; }
   if (imageB64) lastImage = imageB64;
   const id = 'a' + (++askSeq);
-  addQuestion(id, question);
+  const sid = currentSession(); // the interview this question belongs to
+  if (!live) addQuestion(id, question);
 
   const userContent = [];
   if (imageB64) userContent.push({ type: 'image', source: { type: 'base64', media_type: 'image/png', data: imageB64 } });
@@ -552,54 +770,73 @@ async function ask(question, imageB64, extraInstr, fromOcr) {
     : 'ANSWER LANGUAGE: Reply in the SAME language the question is asked in. If the question is in Hindi, answer in simple Hindi; if English, answer in simple English; if mixed, use Hinglish.';
   system += '\n\n' + langInstr;
   if (mc) system += '\n\n' + mc;
+  if (profile.on && profile.text) system += '\n\nABOUT THE CANDIDATE (from earlier interviews; background only, to choose examples and depth. Never let it change what is asked, never invent experience): ' + profile.text;
   if (extraInstr) system += '\n\nExtra instruction for this answer: ' + extraInstr;
 
+  if (live) system += '\n\n' + LIVE_GATE + (live === 'final' ? LIVE_FINAL : '');
+
+  let decide;
+  const verdict = new Promise((resolve) => { decide = resolve; });
+  let held = live ? '' : null; // the first letters of a live reply, until we know it is an answer
+  let ignored = false;
   const handler = (d) => {
-    if (d.id !== id) return;
-    if (d.text) {
-      store[id].answer += d.text;
-      if (activeId === id) answerEl.innerHTML = render(store[id].answer);
+    if (d.id !== id || ignored) return;
+    let text = d.text || '';
+    if (held !== null) {
+      held += text;
+      const head = held.replace(/^[\s"'*_]+/, '').toUpperCase();
+      if (!d.done && head.length < 5) return;
+      const no = head.match(/^(SKIP|WAIT)(?![A-Z])/);
+      if (!d.error && (no || !head)) { ignored = true; decide(no && no[1] === 'WAIT' ? 'wait' : 'skip'); return; }
+      addQuestion(id, question); lastRemote = question; window.api.sendStatus({ question }); decide('answer');
+      text = held; held = null;
+    }
+    if (text) {
+      store[id].answer += text;
+      if (activeId === id) paint(id);
       window.api.sendStatus({ question: store[id].question, answer: store[id].answer });
     }
     if (d.done) {
+      if (/^(reading screen|answering from screen)/.test(statusEl.textContent)) statusEl.textContent = sessions.length ? 'Listening to your mic and system audio' : 'Ready';
       if (d.error && imageB64 && !fromOcr) {
         // The vision AI failed: drop this card and answer from OCR text instead.
         store[id].el.remove(); delete store[id];
+        document.getElementById('qcount').textContent = Object.keys(store).length || '';
         askViaOcr(question, extraInstr).then((ok) => { if (!ok) statusEl.textContent = '⚠ ' + d.error; });
         return;
       }
-      if (d.error) { store[id].answer = '⚠ ' + d.error; if (activeId===id) answerEl.textContent = store[id].answer; window.api.sendStatus({ answer: store[id].answer }); }
-      else { ctxTurns.push({ role:'user', content: question }); ctxTurns.push({ role:'assistant', content: store[id].answer }); }
+      store[id].done = true; store[id].image = imageB64 || null;
+      if (!d.error && activeId === id) paint(id);
+      if (d.error) { store[id].answer = '⚠ ' + d.error; if (activeId===id) paint(id); window.api.sendStatus({ answer: store[id].answer }); }
+      else {
+        ctxTurns.push({ role:'user', content: question }); ctxTurns.push({ role:'assistant', content: store[id].answer });
+        const label = imageB64 || fromOcr ? 'Question from the screen' : question;
+        window.api.history.add({ sessionId: sid, q: label, a: store[id].answer });
+      }
     }
   };
   chunkHandlers.push(handler);
-  window.api.sendStatus({ question });
+  if (!live) window.api.sendStatus({ question });
   window.api.ask({ id, system, messages });
+  return live ? verdict : undefined;
 }
 
 const chunkHandlers = [];
 window.api.onChunk((d) => chunkHandlers.forEach(h => h(d)));
 
-function looksLikeQuestion(text) {
-  let t = text.trim().toLowerCase();
-  if (t.length < 8) return false;
-  if (t.includes('?')) return true;
-  // strip leading filler/acknowledgement so "Sure. Design a..." still counts
-  t = t.replace(/^((sure|okay|ok|right|so|yeah|yep|yup|mhmm|hmm|cool|alright|alright then|next question|next|um|uh|and|now|great|nice|good|well|let me see)[\s,.:;-]+)+/i, '').trim();
-  if (/^(what|why|how|when|where|which|who|can you|could you|would you|will you|tell me|explain|describe|implement|write|design|walk me|give me|difference|compare|let's|lets|consider|suppose|imagine|define)\b/.test(t)) return true;
-  // imperative / request cues anywhere
-  return /\b(explain how|walk me through|how would you|what would you|design a|design an|implement a|implement an|write a|write code|tell me about|what is the difference|difference between)\b/.test(t);
-}
+// What was heard is judged by the AI itself (not by word rules), in the same request that
+// answers it: it replies SKIP or WAIT when there is nothing to answer yet.
+const LIVE_GATE = `LIVE LISTENING MODE: the latest message is something just heard in the conversation, turned into text. It may or may not need an answer. Decide that first, from its MEANING and the earlier turns, never from particular words.
+- ANSWER it (in the usual format) if it asks, requests or invites anything, however it is worded: a question, an instruction ("go deeper into that step", "give an example"), a follow-up ("and the downside?", "why?"), or a prompt to talk ("I'd like to hear about your project"). A follow-up is about what was just discussed.
+- Reply with the single word SKIP if nothing is being asked: greetings, "can you hear me", acknowledgements, small talk, or a plain statement.
+- Reply with the single word WAIT if the speaker clearly stopped in the middle of a sentence and the rest is needed.
+- A stray word or noise that means nothing by itself is SKIP.
+- For WAIT: a sentence that ends on a linking word with its object missing ("so the difference between") is WAIT. This overrides the earlier advice about answering cut-off questions.
+When a complete sentence leaves you unsure whether something is wanted, answer it.`;
+const LIVE_FINAL = ' The speaker has finished: do not reply WAIT.';
 
-// Does the buffered text look like an UNFINISHED question? (dangling word, too short)
-// e.g. "what is the difference between" → wait for "Spring and Spring Boot".
-function looksIncomplete(t) {
-  const s = t.trim().toLowerCase().replace(/[?.!,]+$/, '');
-  if (!s) return true;
-  if (/\b(between|and|or|the|of|to|a|an|at|vs|versus|is|are|do|does|with|for|in|on|about|than|like)$/.test(s)) return true;
-  if (/^(what|how|why|when|which|who|explain|tell me|describe|compare|difference|give me|walk me)\b/.test(s) && s.split(/\s+/).length < 4) return true;
-  return false;
-}
+// Sounds with no content: not worth a request.
+const FILLER = /^(?:(?:okay|ok|hmm+|mm+|mhmm|yeah|yes|no|hello|hi|um+|uh+|right|cool|alright|sure|thanks|thank you)\b[\s.,!?-]*)+$/i;
 
 // Skip the same question if asked again within a few seconds (echo / mic+system double-capture).
 let lastAsked = { text: '', at: 0 };
@@ -608,39 +845,70 @@ function isDuplicate(text) {
   const now = Date.now();
   const n = norm(text);
   const prev = norm(lastAsked.text);
-  const dup = n && prev && (n === prev || n.includes(prev) || prev.includes(n)) && (now - lastAsked.at < 8000);
+  // A short follow-up ("why?") inside the last question is not an echo of it.
+  const partOf = Math.min(n.length, prev.length) > 12 && (n.includes(prev) || prev.includes(n));
+  const dup = n && prev && (n === prev || partOf) && (now - lastAsked.at < 8000);
   lastAsked = { text, at: now };
   return dup;
 }
 
-async function startChannel(label, cls, stream) {
+// The user's own tech words help the transcription hear them correctly.
+function keytermQs() {
+  const mine = ['s_lang', 's_stack'].flatMap(f => document.getElementById(f).value.split(/[,;\/\n]/))
+    .map(w => w.trim()).filter(w => w.length > 1 && w.length <= 30).slice(0, 20);
+  return [...new Set([...mine, ...KEYTERMS])].map(k => '&keyterm=' + encodeURIComponent(k)).join('');
+}
+
+// firstCred: the transcription token Start is already fetching (may still be a promise).
+// Audio is recorded from the first moment and held until Deepgram is connected, so the
+// words spoken while the server is being contacted are not lost.
+async function startChannel(label, cls, stream, firstCred) {
   const actx = new AudioContext({ sampleRate: 16000 });
   await actx.audioWorklet.addModule('pcm-worklet.js');
   const src = actx.createMediaStreamSource(stream);
   const node = new AudioWorkletNode(actx, 'pcm-worklet');
   src.connect(node);
+  let ws = null;
+  const backlog = []; // 100 ms chunks waiting for the connection (last 30 s at most)
+  // Deepgram works through late audio only slightly faster than real time, so held-back silence
+  // would delay every transcript after it. Long silences are dropped until we have caught up.
+  let quiet = 0;          // silent chunks in a row
+  let debt = 0;           // chunks we are behind
+  const silent = (buf) => { const a = new Int16Array(buf); for (let i = 0; i < a.length; i += 4) if (Math.abs(a[i]) > 200) return false; return true; };
+  node.port.onmessage = (e) => {
+    quiet = silent(e.data) ? quiet + 1 : 0;
+    const open = ws && ws.readyState === 1;
+    if (quiet > 6) { // more than 0.6 s of silence (enough is kept to mark the end of a sentence)
+      if (!open) return;
+      if (debt > 0) { debt--; return; }
+    }
+    if (open) ws.send(e.data);
+    else { backlog.push(e.data); if (backlog.length > 300) backlog.shift(); }
+  };
   const baseUrl = 'wss://api.deepgram.com/v1/listen?model=nova-3&encoding=linear16&sample_rate=16000'
     + '&channels=1&interim_results=true&endpointing=400&smart_format=true&language=en';
-  const termsQs = KEYTERMS.map(k => '&keyterm=' + encodeURIComponent(k)).join('');
-  let ws = null;
+  const termsQs = keytermQs();
   let usedTerms = true;
   let partialEl = null;
   let qbuf = '';          // collect question fragments
   let qtimer = null;      // fire ONE answer after the speaker pauses
-  let qStart = 0;         // when this question started (to cap the wait)
 
-  // Keep collecting fragments until we have a COMPLETE question, then answer once.
-  // Handles long pauses mid-question (Indian accent) without answering half a question.
-  function armFlush() {
+  // Collect fragments until the speaker pauses (the timer restarts while they are still talking),
+  // then let the AI decide. If it says the sentence is unfinished, the words are kept and
+  // joined with what comes next; if nothing comes, it is asked again as finished.
+  // A finished sentence has end punctuation; without it, give the speaker longer to go on.
+  function armFlush(delay, mode = 'more') {
+    if (!delay) delay = /[.?!]$/.test(qbuf.trim()) ? 1300 : 2500;
     clearTimeout(qtimer);
-    qtimer = setTimeout(() => {
+    qtimer = setTimeout(async () => {
       const q = qbuf.trim();
-      const total = Date.now() - qStart;
-      const complete = q && looksLikeQuestion(q) && !looksIncomplete(q);
-      if (complete) { qbuf = ''; if (!isDuplicate(q)) { lastRemote = q; ask(q); } return; }
-      if (q && total < 8000) { armFlush(); return; } // not a full question yet → wait for the rest
-      qbuf = ''; // give up (chit-chat / nothing more coming)
-    }, 2200); // wait for ~2.2s of silence so multi-part questions arrive fully
+      qbuf = '';
+      if (!q || FILLER.test(q) || (mode === 'more' && isDuplicate(q))) return;
+      if (await ask(q, null, '', false, mode) !== 'wait' || stopped) return;
+      const newer = qbuf; // said while the AI was deciding (its own pause timer is running)
+      qbuf = (q + ' ' + newer).trim();
+      if (!newer) armFlush(5000, 'final');
+    }, delay);
   }
 
   // Connect with keyterm boosting; if Deepgram rejects it (socket closes before opening),
@@ -654,7 +922,8 @@ async function startChannel(label, cls, stream) {
   async function connect(withTerms) {
     usedTerms = withTerms;
     let opened = false;
-    const cred = await window.api.getSttAuth();
+    const cred = await (firstCred || window.api.getSttAuth());
+    firstCred = null; // tokens are short-lived: reconnects ask for a fresh one
     if (stopped) return;
     if (cred.error) {
       statusEl.textContent = `⚠ ${label}: ${cred.error}`;
@@ -665,8 +934,9 @@ async function startChannel(label, cls, stream) {
     ws = sock;
     sock.onopen = () => {
       opened = true; retries = 0;
-      node.port.onmessage = (e) => { if (sock.readyState === 1) sock.send(e.data); };
-      if (/reconnect/i.test(statusEl.textContent)) statusEl.textContent = 'Listening to your mic and system audio';
+      debt = backlog.length;
+      while (backlog.length) sock.send(backlog.shift()); // what was said while connecting
+      if (/connecting/i.test(statusEl.textContent)) statusEl.textContent = 'Listening to your mic and system audio';
     };
     sock.onmessage = onMsg;
     sock.onerror = () => { if (opened || !usedTerms) statusEl.textContent = `${label}: connection problem, reconnecting…`; };
@@ -698,11 +968,11 @@ async function startChannel(label, cls, stream) {
       const trigger = (label === 'REMOTE') || (label === 'YOU' && micTest);
       if (trigger) {
         // Collect fragments; answer once the question is complete and the speaker pauses.
-        if (!qbuf) qStart = Date.now();
         qbuf = (qbuf + ' ' + text).trim();
         armFlush();
       }
     } else if (showLine) {
+      if (qbuf) armFlush(); // still talking: don't cut the question in two
       if (!partialEl) { partialEl = document.createElement('div'); partialEl.className = cls + ' partial'; tr.appendChild(partialEl); }
       partialEl.textContent = `${label}: ${text}`; tr.scrollTop = tr.scrollHeight;
     }
@@ -717,41 +987,59 @@ async function startChannel(label, cls, stream) {
 let starting = false;
 async function startListening() {
   if (sessions.length || starting) return;
+  if (onboard.style.display === 'flex') obFinish(); // starting an interview ends the setup
   starting = true;
   document.getElementById('start').disabled = true;
+  // Answer the click at once; the server checks below take a few seconds.
+  document.getElementById('liveText').textContent = 'Starting…';
+  statusEl.textContent = 'Starting…';
   try { await startListeningInner(); }
   finally {
     starting = false;
-    if (!sessions.length) document.getElementById('start').disabled = false;
+    if (!sessions.length) { document.getElementById('start').disabled = false; setLive(false); }
+    if (statusEl.textContent === 'Starting…') statusEl.textContent = '';
   }
 }
 async function startListeningInner() {
-  if (!(await canUse())) return;
-  // Check transcription access first (plan/minutes when logged in) before asking for the mic.
-  // Start counting minutes on the server first (no-op when accounts are off); the server only
-  // hands out a transcription token while a counted session is open.
-  const use = await window.api.usageStart();
-  if (!use.ok) { statusEl.textContent = '⚠ ' + use.error; return; }
-  if (use.minutesLeft != null) showMinutesLeft(use.minutesLeft);
-  const pre = await window.api.getSttAuth();
-  if (pre.error) { window.api.usageStop(); statusEl.textContent = '⚠ ' + pre.error; return; }
+  const gen = startGen; // changes if the user presses Stop while we are still connecting
+  let settle;
+  const cred = new Promise((resolve) => { settle = resolve; });
+  const fail = (message) => {
+    sessions.forEach(s => s()); sessions = []; micStop = null;
+    window.api.usageStop();
+    setLive(false);
+    document.getElementById('start').disabled = false;
+    document.getElementById('stop').disabled = true;
+    statusEl.textContent = message;
+    window.api.sendStatus({ listening: false, note: 'start failed' });
+  };
   try {
+    // 1. Start recording system audio right away (a fraction of a second).
     const disp = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: true });
     disp.getVideoTracks().forEach(t => t.stop());
-    const sys = new MediaStream(disp.getAudioTracks());
-    await startChannel('REMOTE', 'remote', sys);
-    // Your own mic is only transcribed when "Answer my mic too" is on (saves half the speech cost).
-    if (document.getElementById('mictest').checked) await startMic();
-    statusEl.textContent = 'Listening to your mic and system audio';
+    await startChannel('REMOTE', 'remote', new MediaStream(disp.getAudioTracks()), cred);
+    sessionId = null; // each Start is a new interview in History
+    currentSession();
+    statusEl.textContent = 'Listening… connecting';
     setLive(true);
-    document.getElementById('start').disabled = true;
     document.getElementById('stop').disabled = false;
     window.api.sendStatus({ listening: true });
+
+    // 2. Meanwhile start counting minutes on the server (it checks login, plan and minutes,
+    // and only hands out a transcription token while a counted session is open).
+    const use = await window.api.usageStart();
+    if (gen !== startGen) { window.api.usageStop(); settle({ error: 'stopped' }); return; }
+    if (!use.ok) { fail('⚠ ' + use.error); refreshAuth(); return; }
+    if (use.minutesLeft != null) showMinutesLeft(use.minutesLeft);
+    const got = use.stt || await window.api.getSttAuth();
+    if (gen !== startGen) { window.api.usageStop(); settle({ error: 'stopped' }); return; }
+    if (got.error) { fail('⚠ ' + got.error); return; }
+    settle(got); // connects and sends the recorded audio
+
+    // Your own mic is only transcribed when "Answer my mic too" is on (saves half the speech cost).
+    if (document.getElementById('mictest').checked) await startMic();
   } catch (err) {
-    micStop = null;
-    sessions.forEach(s => s()); sessions = [];
-    window.api.usageStop();
-    statusEl.textContent = 'error: ' + err.message; window.api.sendStatus({ note: 'start failed' });
+    fail('error: ' + err.message);
   }
 }
 
@@ -776,7 +1064,11 @@ document.getElementById('mictest').addEventListener('change', (e) => {
   if (e.target.checked) startMic(); else stopMic();
 });
 
+let startGen = 0;
 function stopListening() {
+  startGen++;
+  sessionId = null;
+  setTimeout(updateProfile, 1500); // after the interview, never during it
   micStop = null;
   sessions.forEach(s => s()); sessions = [];
   window.api.usageStop();
@@ -837,6 +1129,7 @@ function restoreAnswers() {
 window.__restoreAnswers = restoreAnswers;
 
 document.getElementById('phone').onclick = async () => {
+  showHistory(false);
   toggleSetup(false); // in case Setup was open, show the columns
   const info = await window.api.getRemoteInfo();
   const body = document.getElementById('answer');
@@ -873,6 +1166,236 @@ async function doScreenshot() {
 }
 document.getElementById('shot').onclick = doScreenshot;
 window.api.onHotkeyScreenshot(doScreenshot);
+
+// ---- History + "About you" ----
+let sessionId = null;
+function currentSession() { if (!sessionId) sessionId = String(Date.now()); return sessionId; }
+let profile = { text: '', on: true };
+async function loadProfile() { profile = (await window.api.history.getProfile()) || { text: '', on: true }; }
+
+const PROFILE_SYSTEM = `You keep a very short profile of a job candidate, used to tailor later interview answers.
+Merge the current profile with what the latest interview questions show: role and level, tech stack, topics that keep coming up, preferred language.
+Only what the questions support. Never include names of people or companies, and never invent experience.
+Reply with the profile only, as plain text of at most 350 characters. If there is nothing to say, reply NONE.`;
+
+// One small request after an interview ends. It never runs while an answer is being written.
+let profiling = false;
+async function updateProfile() {
+  if (profiling || sessions.length || !profile.on) return;
+  const job = await window.api.history.pending();
+  if (!job) return;
+  profiling = true;
+  const id = 'p' + Date.now();
+  let out = '';
+  chunkHandlers.push((d) => {
+    if (d.id !== id) return;
+    out += d.text || '';
+    if (!d.done) return;
+    profiling = false;
+    if (d.error) return; // tried again after the next interview
+    const text = out.trim();
+    if (text && !/^NONE\b/i.test(text)) { profile = { text: text.slice(0, 400), on: profile.on }; window.api.history.setProfile(profile); }
+    window.api.history.summarised(job.id, job.count);
+  });
+  window.api.ask({ id, system: PROFILE_SYSTEM, messages: [{ role: 'user', content: 'CURRENT PROFILE:\n' + (profile.text || '(none)') + '\n\nQUESTIONS FROM THE LATEST INTERVIEW:\n- ' + job.questions.join('\n- ') }] });
+}
+
+const hList = document.getElementById('hList');
+const hBody = document.getElementById('hBody');
+const hTitle = document.getElementById('hTitle');
+function showHistory(on) {
+  document.getElementById('setup').style.display = 'none';
+  document.getElementById('history').style.display = on ? 'flex' : 'none';
+  document.getElementById('cols').style.display = on ? 'none' : 'flex';
+  if (on) renderHistory();
+}
+function hItem(title, sub, open) {
+  const el = document.createElement('div');
+  el.className = 'qitem';
+  el.textContent = title;
+  if (sub) { const s = document.createElement('small'); s.textContent = sub; el.appendChild(s); }
+  el.onclick = () => { hList.querySelectorAll('.qitem').forEach(x => x.classList.remove('active')); el.classList.add('active'); open(); };
+  hList.appendChild(el);
+  return el;
+}
+// A second click confirms (a system pop-up would show up in screen shares).
+function dangerButton(label, run) {
+  const b = document.createElement('button');
+  b.className = 'btn'; b.textContent = label;
+  let armed = false;
+  b.onclick = () => { if (armed) return run(); armed = true; b.textContent = 'Click again to delete'; setTimeout(() => { armed = false; b.textContent = label; }, 4000); };
+  return b;
+}
+async function renderHistory() {
+  const list = (await window.api.history.list()) || [];
+  hList.innerHTML = '';
+  const about = hItem('About you', 'What TalkBini learned', showProfile);
+  for (const s of list) hItem(s.title || 'Interview', when(s.started) + ' · ' + s.count + (s.count === 1 ? ' question' : ' questions'), () => showInterview(s.id));
+  if (!list.length) { const h = document.createElement('div'); h.className = 'hint'; h.textContent = 'Your interviews will appear here.'; hList.appendChild(h); }
+  about.click();
+}
+async function showInterview(id) {
+  const s = await window.api.history.get(id);
+  if (!s) return;
+  hTitle.textContent = when(s.started);
+  hBody.innerHTML = s.items.map(i => '<div class="h-q">' + esc(i.q) + '</div><div class="h-a">' + render(i.a) + '</div>').join('');
+  const del = dangerButton('Delete this interview', async () => { await window.api.history.remove(id); renderHistory(); });
+  del.style.marginTop = '14px';
+  hBody.appendChild(del);
+}
+async function showProfile() {
+  await loadProfile();
+  hTitle.textContent = 'About you';
+  hBody.innerHTML = '<div class="hint" style="padding-left:0">A short summary of your role and tech stack, built from your interviews and added to answers. You can edit it. History is saved on this computer only.</div>'
+    + '<textarea id="hProfile" class="s-ta" style="height:130px" maxlength="400" placeholder="Nothing yet. It fills in after an interview with 3 or more questions."></textarea>'
+    + '<label class="field" style="margin:10px 0"><input type="checkbox" id="hUse" /> Use this to personalise answers</label>';
+  const box = document.getElementById('hProfile');
+  const use = document.getElementById('hUse');
+  box.value = profile.text; use.checked = profile.on;
+  const keep = () => { profile = { text: box.value.trim(), on: use.checked }; window.api.history.setProfile(profile); };
+  box.onchange = keep; use.onchange = keep;
+  const wipe = dangerButton('Delete all history and this summary', async () => { await window.api.history.clear(); await loadProfile(); renderHistory(); });
+  hBody.appendChild(document.createElement('br'));
+  hBody.appendChild(wipe);
+}
+document.getElementById('histBtn').onclick = () => showHistory(document.getElementById('history').style.display === 'none');
+document.getElementById('hBack').onclick = () => showHistory(false);
+// Pick up an interview that ended because the app was closed.
+setTimeout(async () => { await loadProfile(); updateProfile(); }, 8000);
+
+// ---- First-time setup ----
+const onboard = document.getElementById('onboard');
+const onboardKey = () => 'onboarded:' + ((authState.user && authState.user.email) || 'local');
+const OB = { obRole: 's_role', obStack: 's_stack', obBg: 's_bg' };
+function showOnboarding() {
+  if (localStorage.getItem(onboardKey()) || onboard.style.display === 'flex') return;
+  for (const k in OB) document.getElementById(k).value = document.getElementById(OB[k]).value;
+  for (const [box, field] of [['obExp', 's_exp'], ['obLang', 's_lang']]) {
+    document.querySelectorAll('#' + box + ' .btn').forEach(b => b.classList.toggle('on', b.textContent === document.getElementById(field).value));
+  }
+  onboard.style.display = 'flex';
+  obGo(1);
+}
+function obGo(n) {
+  obStopTest();
+  onboard.querySelectorAll('.obstep').forEach(el => el.classList.toggle('on', +el.dataset.step === n));
+  onboard.querySelectorAll('.ob-steps li').forEach((li, i) => {
+    li.className = i < n ? 'done' : i === n ? 'on' : '';
+    li.querySelector('b').textContent = i < n ? '✓' : i + 1;
+  });
+  document.getElementById('obArt').src = ['assets/ob-hello.webp', 'assets/ob-audio.webp'][n - 1];
+  onboard.querySelector('.ob-scroll').scrollTop = 0;
+}
+for (const box of ['obExp', 'obLang']) {
+  document.getElementById(box).addEventListener('click', (e) => {
+    const b = e.target.closest('.btn');
+    if (!b) return;
+    const was = b.classList.contains('on');
+    document.querySelectorAll('#' + box + ' .btn').forEach(x => x.classList.remove('on'));
+    b.classList.toggle('on', !was);
+  });
+}
+function obSaveProfile() {
+  for (const k in OB) document.getElementById(OB[k]).value = document.getElementById(k).value.trim();
+  for (const [box, field] of [['obExp', 's_exp'], ['obLang', 's_lang']]) {
+    const on = document.querySelector('#' + box + ' .btn.on');
+    if (on) document.getElementById(field).value = on.textContent;
+  }
+  saveSetup();
+}
+function obFinish() {
+  obStopTest();
+  localStorage.setItem(onboardKey(), '1');
+  onboard.style.display = 'none';
+}
+document.getElementById('obSave').onclick = () => { obSaveProfile(); obGo(2); };
+document.getElementById('obSkip').onclick = () => obGo(2);
+document.getElementById('obDone').onclick = obFinish;
+
+// One real round: play a question out of the speakers, hear it from the computer's sound
+// (exactly what Start does in an interview), and answer it.
+let obTestStop = null; // ends the test that is running
+function obStopTest() { if (obTestStop) obTestStop(); }
+async function obRunTest() {
+  const btn = document.getElementById('obTest');
+  const heard = document.getElementById('obHeard');
+  const answer = document.getElementById('obAnswer');
+  const result = document.getElementById('obResult');
+  const say = (text, kind) => { result.textContent = text; result.className = kind || ''; };
+  const sample = new Audio('assets/ob-test.mp3');
+  let said = '', ws = null, stream = null, actx = null, wait = null, limit = null, over = false;
+  const release = () => { // stop listening and stop counting minutes
+    if (over) return;
+    over = true; obTestStop = null; clearTimeout(wait); clearTimeout(limit);
+    sample.pause();
+    try { ws.close(); } catch {}
+    if (actx) actx.close();
+    if (stream) stream.getTracks().forEach(t => t.stop());
+    window.api.usageStop();
+  };
+  const ready = (label) => { btn.disabled = false; btn.textContent = label; };
+  const fail = (message) => { release(); say(message, 'err'); ready('Try again'); };
+  obTestStop = () => { release(); ready('Play test question'); say(''); };
+  btn.disabled = true; btn.textContent = 'Connecting…';
+  heard.style.display = answer.style.display = 'none'; say('');
+
+  const finish = () => {
+    if (over) return;
+    if (!said) return fail('Nothing was heard. Turn the volume up, check which speaker Windows is using, and try again.');
+    release();
+    btn.textContent = 'Answering…';
+    const id = 'test' + Date.now();
+    answer.style.display = 'block'; answer.textContent = '…';
+    let text = '';
+    chunkHandlers.push((d) => {
+      if (d.id !== id) return;
+      text += d.text || '';
+      if (d.error) { say('It heard you, but the answer failed: ' + d.error, 'err'); ready('Try again'); return; }
+      answer.textContent = text.replace(/\*\*|`/g, '');
+      if (d.done) { say('✓ TalkBini can hear and answer. You are ready.', 'ok'); ready('Test again'); document.getElementById('obDone').textContent = 'Go to TalkBini →'; }
+    });
+    const about = interviewContext();
+    window.api.ask({ id, system: 'You are helping a candidate in a live interview. Answer the question in two or three short, simple sentences they can say aloud. Plain text only.' + (about ? '\n\n' + about : ''), messages: [{ role: 'user', content: [{ type: 'text', text: said }] }] });
+  };
+
+  try {
+    const disp = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: true });
+    disp.getVideoTracks().forEach(t => t.stop());
+    stream = new MediaStream(disp.getAudioTracks());
+    if (over) { stream.getTracks().forEach(t => t.stop()); return; }
+    const use = await window.api.usageStart();
+    if (over) { window.api.usageStop(); return; }
+    if (!use.ok) return fail('⚠ ' + use.error);
+    const cred = use.stt || await window.api.getSttAuth();
+    if (over) return;
+    if (cred.error) return fail('⚠ ' + cred.error);
+    ws = new WebSocket('wss://api.deepgram.com/v1/listen?model=nova-3&encoding=linear16&sample_rate=16000&channels=1&interim_results=true&endpointing=400&smart_format=true&language=en' + keytermQs(), [cred.scheme, cred.value]);
+    await new Promise((ok, no) => { ws.onopen = ok; ws.onerror = () => no(new Error('could not reach speech recognition')); });
+    if (over) return;
+    ws.onmessage = (m) => {
+      const d = JSON.parse(m.data);
+      if (d.type !== 'Results' || over) return;
+      const t = fixTerms(d.channel.alternatives[0].transcript || '');
+      if (!t) return;
+      if (d.is_final) said = (said + ' ' + t).trim();
+      heard.style.display = 'block';
+      heard.textContent = 'Heard: ' + (d.is_final ? said : (said + ' ' + t).trim());
+      // answer once the words have stopped coming
+      clearTimeout(wait);
+      if (said) wait = setTimeout(finish, 1800);
+    };
+    actx = new AudioContext({ sampleRate: 16000 });
+    await actx.audioWorklet.addModule('pcm-worklet.js');
+    if (over) return;
+    const node = new AudioWorkletNode(actx, 'pcm-worklet');
+    actx.createMediaStreamSource(stream).connect(node);
+    node.port.onmessage = (e) => { if (ws.readyState === 1) ws.send(e.data); };
+    btn.textContent = 'Listening…';
+    await sample.play();
+    limit = setTimeout(finish, 10000); // nothing heard, or other sound keeps playing
+  } catch (e) { if (!over) fail('⚠ ' + e.message); }
+}
+document.getElementById('obTest').onclick = obRunTest;
 
 // Setup panel wiring (after all functions/consts are defined)
 loadSetup();
@@ -935,23 +1458,14 @@ function planLabel(p) {
 
 async function refreshAuth() {
   authState = await window.api.auth.state();
-  if (!authState.enabled) { authView.style.display = 'none'; acctBtn.style.display = 'none'; return; }
+  if (!authState.enabled) { authView.style.display = 'none'; acctBtn.style.display = 'none'; showOnboarding(); return; }
   const loggedIn = !!authState.user;
   authView.style.display = loggedIn ? 'none' : 'flex';
   acctBtn.style.display = loggedIn ? '' : 'none';
+  loadProfile(); // each account has its own
+  if (loggedIn) showOnboarding(); else { obStopTest(); onboard.style.display = 'none'; }
   if (loggedIn) document.getElementById('acctLabel').textContent = planLabel(authState.plan);
   else if (authState.error) setAuthMsg(authState.error, 'err');
-}
-
-// Client-side check before listening. (The real limit is enforced on the server in step 2.)
-async function canUse() {
-  if (!authState.enabled) return true;
-  await refreshAuth();
-  if (!authState.user) return false;
-  const p = authState.plan;
-  if (!p || p.status !== 'active') { statusEl.textContent = '⚠ Your plan is not active. Open Account (top bar) → Buy a pack.'; return false; }
-  if (p.minutesLeft <= 0) { statusEl.textContent = '⚠ No minutes left on your plan. Open Account (top bar) → Buy a pack.'; return false; }
-  return true;
 }
 
 function authInputs() {
@@ -961,7 +1475,8 @@ function authInputs() {
   return { email, password };
 }
 async function withBusy(fn) {
-  const btns = authView.querySelectorAll('button');
+  // Never disable the window buttons (minimize / maximize / close).
+  const btns = authView.querySelectorAll('#authCard button');
   btns.forEach(b => b.disabled = true);
   try { await fn(); } finally { btns.forEach(b => b.disabled = false); }
 }
@@ -984,13 +1499,16 @@ document.getElementById('authSignup').addEventListener('click', () => withBusy(a
   setAuthMsg(''); document.getElementById('authPass').value = '';
   await refreshAuth();
 }));
-document.getElementById('authGoogle').addEventListener('click', () => withBusy(async () => {
-  setAuthMsg('Finish signing in with Google in your browser…');
+// Not wrapped in withBusy: signing in happens in the browser and can take minutes (or be
+// abandoned), so the window buttons, email login and a retry must stay usable meanwhile.
+document.getElementById('authGoogle').addEventListener('click', async () => {
+  setAuthMsg('Finish signing in with Google in your browser. Click the button again if it did not open.');
   const r = await window.api.auth.google();
+  if (r.cancelled) return;
   if (!r.ok) { setAuthMsg(r.error, 'err'); return; }
   setAuthMsg('');
   await refreshAuth();
-}));
+});
 document.getElementById('authPass').addEventListener('keydown', e => { if (e.key === 'Enter') document.getElementById('authLogin').click(); });
 document.getElementById('authForgot').addEventListener('click', () => withBusy(async () => {
   const email = document.getElementById('authEmail').value.trim();
@@ -998,15 +1516,24 @@ document.getElementById('authForgot').addEventListener('click', () => withBusy(a
   const r = await window.api.auth.reset(email);
   setAuthMsg(r.ok ? 'Password reset email sent. Check your inbox.' : r.error, r.ok ? 'ok' : 'err');
 }));
-document.getElementById('authQuit').addEventListener('click', () => window.api.hideWindow());
-document.getElementById('authMin').addEventListener('click', () => window.api.minimize());
-document.getElementById('authMax').addEventListener('click', () => window.api.maximize());
+for (const p of ['auth', 'ob']) {
+  document.getElementById(p + 'Quit').addEventListener('click', () => window.api.hideWindow());
+  document.getElementById(p + 'Min').addEventListener('click', () => window.api.minimize());
+  document.getElementById(p + 'Max').addEventListener('click', () => window.api.maximize());
+}
+document.getElementById('authMore').addEventListener('click', (e) => {
+  const open = document.getElementById('authEmailBox').classList.toggle('open');
+  e.currentTarget.setAttribute('aria-expanded', open);
+  if (open) document.getElementById('authEmail').focus();
+});
+document.querySelectorAll('.ob-legal button').forEach(b => b.addEventListener('click', () => window.api.openLegal(b.dataset.page)));
 
 // Account panel (shown in the Answer pane, like the Phone view): plan, buy, billing.
 function money(paise) { return '₹' + (Number(paise) / 100).toLocaleString('en-IN'); }
 function when(d) { return new Date(d).toLocaleString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' }); }
 let acctNote = '';
 async function showAccount() {
+  showHistory(false);
   toggleSetup(false);
   await refreshAuth();
   if (!authState.user) return;

@@ -1,5 +1,6 @@
 // POST /functions/v1/usage   (Authorization: Bearer <user access token>)
-// Body: { action: "start" }                      → { session_id, minutes_left }
+// Body: { action: "start", stt: true }           → { session_id, minutes_left, stt_token? }
+//       (stt: also return a speech token, saving the app a second request)
 //       { action: "beat", session_id }           → { minutes_left, stop?: true, reason? }
 //       { action: "stop", session_id }           → { minutes_left }
 //
@@ -9,6 +10,7 @@
 // offline, that gap is not charged. When the plan runs out, the reply says
 // stop: true and the app stops listening.
 import { cors, json, getUserPlan, requireActivePlan } from "../_shared/plan.ts";
+import { grantSpeechToken } from "../_shared/deepgram.ts";
 
 const MAX_GAP_SECONDS = 90;
 
@@ -16,7 +18,7 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (req.method !== "POST") return json({ error: "Use POST." }, 405);
 
-  let body: { action?: string; session_id?: number | string };
+  let body: { action?: string; session_id?: number | string; stt?: boolean };
   try { body = await req.json(); } catch { return json({ error: "Bad JSON." }, 400); }
   const action = body.action;
 
@@ -24,6 +26,8 @@ Deno.serve(async (req) => {
   if (action === "start") {
     const s = await requireActivePlan(req);
     if (s instanceof Response) return s;
+    // Ask Deepgram while the session is being written; only handed out if that succeeds.
+    const grant = body.stt ? grantSpeechToken() : Promise.resolve(null);
     // Close any session left open by a crash. Its time was already counted up to its last heartbeat.
     const { data: open } = await s.db.from("usage_sessions").select("id,last_beat_at").eq("user_id", s.userId).is("ended_at", null);
     for (const o of open || []) {
@@ -36,7 +40,8 @@ Deno.serve(async (req) => {
       .select("id")
       .single();
     if (error || !row) { console.error("usage start failed:", error?.message); return json({ error: "Could not start session. Try again." }, 500); }
-    return json({ session_id: row.id, minutes_left: Math.ceil(s.plan.minutesLeft) });
+    const stt = await grant; // if this failed the app asks stt-token itself
+    return json({ session_id: row.id, minutes_left: Math.ceil(s.plan.minutesLeft), ...(stt ? { stt_token: stt.access_token } : {}) });
   }
 
   // ---- heartbeat / stop ----

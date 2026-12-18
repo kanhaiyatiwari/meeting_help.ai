@@ -155,6 +155,11 @@ async function errorOf(res) {
 const GOOGLE_PORT = 47821;
 const GOOGLE_REDIRECT = `http://127.0.0.1:${GOOGLE_PORT}/auth/callback`;
 let googlePending = null;
+let googleUrl = '';
+let googleCancel = null;
+
+// Drop a sign-in that is still waiting on the browser (the user chose email instead).
+function cancelGoogle() { if (googleCancel) googleCancel(); }
 
 function donePage(ok, msg) {
   const color = ok ? '#6d34e6' : '#c0262d';
@@ -166,7 +171,10 @@ function donePage(ok, msg) {
 }
 
 function signInWithGoogle(openExternal) {
-  if (googlePending) return googlePending; // a second click reuses the open attempt
+  if (googlePending) { // a second click reopens the browser page for the same attempt
+    if (googleUrl) openExternal(googleUrl);
+    return googlePending;
+  }
   const http = require('http');
   const { createClient } = require('@supabase/supabase-js');
   // Separate PKCE client: keeps the code verifier in memory for this one sign-in,
@@ -181,7 +189,8 @@ function signInWithGoogle(openExternal) {
 
   googlePending = new Promise((resolve) => {
     let finished = false;
-    const finish = (r) => { if (finished) return; finished = true; clearTimeout(timer); try { server.close(); } catch {} googlePending = null; resolve(r); };
+    const finish = (r) => { if (finished) return; finished = true; clearTimeout(timer); try { server.close(); } catch {} googlePending = null; googleUrl = ''; googleCancel = null; resolve(r); };
+    googleCancel = () => finish({ ok: false, cancelled: true });
 
     const server = http.createServer(async (req, res) => {
       const url = new URL(req.url, GOOGLE_REDIRECT);
@@ -211,6 +220,8 @@ function signInWithGoogle(openExternal) {
         options: { redirectTo: GOOGLE_REDIRECT, skipBrowserRedirect: true, queryParams: { prompt: 'select_account' } },
       });
       if (error || !data.url) { finish({ ok: false, error: friendly(error || 'Could not start Google sign-in') }); return; }
+      if (finished) return; // cancelled while the address was being prepared
+      googleUrl = data.url;
       openExternal(data.url);
     });
   });
@@ -232,4 +243,4 @@ async function listPurchases() {
   return { ok: true, rows: data || [] };
 }
 
-module.exports = { enabled, init, getState, signIn, signUp, signInWithGoogle, signOut, resetPassword, accessToken, callFunction, errorOf, getClient, listPurchases };
+module.exports = { enabled, init, getState, signIn, signUp, signInWithGoogle, cancelGoogle, signOut, resetPassword, accessToken, callFunction, errorOf, getClient, listPurchases };

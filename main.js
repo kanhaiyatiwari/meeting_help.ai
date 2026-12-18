@@ -4,6 +4,7 @@ const remote = require('./server');
 const auth = require('./auth');
 const cloud = require('./cloud');
 const ocr = require('./ocr');
+const history = require('./history');
 const fs = require('fs');
 const path = require('path');
 
@@ -39,8 +40,7 @@ if (!app.requestSingleInstanceLock()) {
 `); } catch {}
     // Ctrl+Alt+X only ever OPENS (it has a 2-3 s start delay, so a toggle felt like
     // "opens then closes"). Hiding is Ctrl+Alt+B / Ctrl+Alt+Q.
-    if (win.isMinimized()) win.restore();
-    win.show(); win.focus();
+    reveal();
   });
 }
 
@@ -85,16 +85,44 @@ function visionProvider() {
 }
 
 let win;
+let screen; // Electron's screen module, usable once the app is ready
 
 let reallyQuit = false;
+const MIN_W = 480;
+const MIN_H = 360;
+let normalBounds = null; // size to return to while maximized
+function toggleMaximize() {
+  if (normalBounds) { win.setBounds(normalBounds); normalBounds = null; }
+  else { normalBounds = win.getBounds(); win.setBounds(screen.getDisplayMatching(normalBounds).workArea); }
+  win.webContents.send('maximized', !!normalBounds);
+}
+// Open the window where it can be seen. It can end up off the display (dragged past an edge,
+// or a monitor unplugged), and with no taskbar button there is no other way to get it back.
+function reveal() {
+  if (!win || win.isDestroyed()) return;
+  if (win.isMinimized()) win.restore();
+  const b = win.getBounds();
+  const a = screen.getDisplayMatching(b).workArea;
+  const seenX = Math.min(b.x + b.width, a.x + a.width) - Math.max(b.x, a.x);
+  const titleSeen = b.y >= a.y - 10 && b.y <= a.y + a.height - 60;
+  if (seenX < 200 || !titleSeen) {
+    const width = Math.min(b.width, a.width);
+    const height = Math.min(b.height, a.height);
+    win.setBounds({ x: a.x + Math.round((a.width - width) / 2), y: a.y + Math.round((a.height - height) / 2), width, height });
+  }
+  win.show(); win.focus();
+}
 function createWindow() {
   win = new BrowserWindow({
     width: 1000,
     height: 720,
-    minWidth: 480,
-    minHeight: 360,
+    minWidth: MIN_W,
+    minHeight: MIN_H,
     frame: false,
+    // Transparent, so the background can be see-through while text stays sharp. Windows cannot
+    // resize or maximize such a window itself; see the resize handlers below.
     transparent: true,
+    backgroundColor: '#00000000',
     alwaysOnTop: true,
     resizable: true,
     skipTaskbar: true,          // Hide taskbar ON by default
@@ -250,11 +278,12 @@ async function usageStart() {
   if (!auth.enabled()) return { ok: true };
   await usageStop(); // never leave two sessions running
   try {
-    const j = await usageCall({ action: 'start' });
+    const j = await usageCall({ action: 'start', stt: true });
     usageSession = j.session_id;
     failedBeats = 0;
     usageTimer = setInterval(usageBeat, BEAT_MS);
-    return { ok: true, minutesLeft: j.minutes_left };
+    // The server normally sends the speech token along, so listening needs one request less.
+    return { ok: true, minutesLeft: j.minutes_left, stt: j.stt_token ? { scheme: 'bearer', value: j.stt_token } : null };
   } catch (e) {
     return { ok: false, error: String(e.message || e) };
   }
@@ -290,7 +319,6 @@ async function usageStop() {
 async function captureScreen() {
   // Capture at the screen's real pixel size (sharp text for OCR), keep it for a possible OCR
   // fallback, and send the AI a 1920-wide copy so uploads stay small.
-  const { screen } = require('electron');
   const d = screen.getPrimaryDisplay();
   const sources = await desktopCapturer.getSources({
     types: ['screen'],
@@ -305,20 +333,52 @@ async function captureScreen() {
 let lastFullShot = null; // NativeImage of the last screenshot, for OCR
 
 app.whenReady().then(() => {
+  screen = require('electron').screen;
   session.defaultSession.setDisplayMediaRequestHandler(async (_req, callback) => {
-    const sources = await desktopCapturer.getSources({ types: ['screen'] });
+    // Only the sound is used, so skip the screen thumbnails (they cost about a second).
+    const sources = await desktopCapturer.getSources({ types: ['screen'], thumbnailSize: { width: 0, height: 0 } });
     callback({ video: sources[0], audio: 'loopback' });
   });
 
   // Accounts (Supabase). No-op when SUPABASE_URL / SUPABASE_ANON_KEY are not set.
   auth.init(app.getPath('userData'));
   ipcMain.handle('auth-state', () => auth.getState());
+
+  // ---- Interview history and "About you" (kept on this computer, per account) ----
+  history.init(app.getPath('userData'));
+  const userId = async () => {
+    if (!auth.enabled()) return 'local';
+    const { data: { session } } = await auth.getClient().auth.getSession(); // read from memory, no request
+    return session ? session.user.id : null;
+  };
+  const forUser = (name, fn) => ipcMain.handle(name, async (_e, arg) => { const id = await userId(); return id ? fn(id, arg) : null; });
+  forUser('history-add', (u, item) => history.add(u, item));
+  forUser('history-list', (u) => history.list(u));
+  forUser('history-get', (u, id) => history.get(u, id));
+  forUser('history-remove', (u, id) => history.remove(u, id));
+  forUser('history-clear', (u) => history.clear(u));
+  forUser('history-pending', (u) => history.pending(u));
+  forUser('history-summarised', (u, a) => history.summarised(u, a.id, a.count));
+  forUser('profile-get', (u) => history.getProfile(u));
+  forUser('profile-set', (u, p) => history.setProfile(u, p));
   // After login, join the live phone channel; on logout, leave it.
-  ipcMain.handle('auth-signin', async (_e, { email, password }) => { const r = await auth.signIn(email, password); if (r.ok) cloud.start().catch(() => {}); return r; });
-  ipcMain.handle('auth-signup', async (_e, { email, password }) => { const r = await auth.signUp(email, password); if (r.ok && !r.needsConfirm) cloud.start().catch(() => {}); return r; });
+  ipcMain.handle('auth-signin', async (_e, { email, password }) => { auth.cancelGoogle(); const r = await auth.signIn(email, password); if (r.ok) cloud.start().catch(() => {}); return r; });
+  ipcMain.handle('auth-signup', async (_e, { email, password }) => { auth.cancelGoogle(); const r = await auth.signUp(email, password); if (r.ok && !r.needsConfirm) cloud.start().catch(() => {}); return r; });
   ipcMain.handle('auth-google', async () => {
-    const r = await auth.signInWithGoogle((url) => shell.openExternal(url));
-    if (r.ok) { cloud.start().catch(() => {}); if (win && !win.isDestroyed()) { win.show(); win.focus(); } }
+    // TalkBini normally floats above everything, which would cover the browser where the
+    // user has to sign in. Stop floating until the sign-in ends (or is cancelled).
+    const alive = () => win && !win.isDestroyed();
+    let r;
+    if (alive()) win.setAlwaysOnTop(false);
+    try {
+      r = await auth.signInWithGoogle((url) => shell.openExternal(url));
+    } finally {
+      if (alive()) win.setAlwaysOnTop(true, 'screen-saver');
+    }
+    if (r.ok) {
+      cloud.start().catch(() => {});
+      if (alive()) { if (win.isMinimized()) win.restore(); win.show(); win.focus(); } // back to TalkBini
+    }
     return r;
   });
   ipcMain.handle('auth-signout', async () => { await cloud.stop(); return auth.signOut(); });
@@ -361,7 +421,37 @@ app.whenReady().then(() => {
     win.setOpacity(Math.max(0.2, Math.min(1, v)));
   });
   ipcMain.handle('win-minimize', () => win.minimize());
-  ipcMain.handle('win-maximize', () => { if (win.isMaximized()) win.unmaximize(); else win.maximize(); });
+  // Only our own two legal pages. Stop floating until the user comes back, so the browser is not hidden behind.
+  ipcMain.handle('open-legal', (_e, page) => {
+    if (page !== 'terms' && page !== 'privacy') return;
+    win.setAlwaysOnTop(false);
+    win.once('focus', () => win.setAlwaysOnTop(true, 'screen-saver'));
+    win.blur();
+    return shell.openExternal(`https://talkbini.com/${page}/`);
+  });
+  ipcMain.handle('win-maximize', () => toggleMaximize());
+  // Edge and corner resizing: follow the mouse from where the drag started.
+  let resizer = null;
+  const endResize = () => { if (resizer) { clearInterval(resizer); resizer = null; } };
+  ipcMain.on('resize-end', endResize);
+  ipcMain.on('resize-start', (_e, edge) => {
+    endResize();
+    if (normalBounds || !/^(n|s|e|w|ne|nw|se|sw)$/.test(edge)) return;
+    const from = screen.getCursorScreenPoint();
+    const b = win.getBounds();
+    const started = Date.now();
+    resizer = setInterval(() => {
+      if (win.isDestroyed() || !win.isVisible() || Date.now() - started > 60000) return endResize();
+      const to = screen.getCursorScreenPoint();
+      const dx = to.x - from.x, dy = to.y - from.y;
+      const n = { ...b };
+      if (edge.includes('e')) n.width = Math.max(MIN_W, b.width + dx);
+      if (edge.includes('s')) n.height = Math.max(MIN_H, b.height + dy);
+      if (edge.includes('w')) { n.width = Math.max(MIN_W, b.width - dx); n.x = b.x + b.width - n.width; }
+      if (edge.includes('n')) { n.height = Math.max(MIN_H, b.height - dy); n.y = b.y + b.height - n.height; }
+      win.setBounds(n);
+    }, 16);
+  });
   // Zoom the whole UI (also usable from the phone).
   let curZoom = 1;
   function setZoom(z) { curZoom = Math.max(0.5, Math.min(3, z)); win.webContents.setZoomFactor(curZoom); toPhones({ zoom: Math.round(curZoom * 100) }); }
@@ -432,12 +522,12 @@ app.whenReady().then(() => {
     if (!win || !cmd || typeof cmd.action !== 'string') return;
     // Window-level actions handled here; everything else goes to the renderer.
     if (cmd.action === 'app_hide') { win.hide(); return; }
-    if (cmd.action === 'app_show') { win.show(); win.focus(); return; }
+    if (cmd.action === 'app_show') { reveal(); return; }
     if (cmd.action === 'clickthrough_on') { if (global.__toggleCTset) global.__toggleCTset(true); return; }
     if (cmd.action === 'clickthrough_off') { if (global.__toggleCTset) global.__toggleCTset(false); return; }
     if (cmd.action === 'quit') { if (global.__quitAll) global.__quitAll(); return; }
     if (cmd.action === 'minimize') { win.minimize(); return; }
-    if (cmd.action === 'maximize') { if (win.isMaximized()) win.unmaximize(); else win.maximize(); return; }
+    if (cmd.action === 'maximize') { toggleMaximize(); return; }
     if (cmd.action === 'zoom_in') { setZoom(curZoom + 0.1); return; }
     if (cmd.action === 'zoom_out') { setZoom(curZoom - 0.1); return; }
     if (cmd.action === 'zoom_reset') { setZoom(1); return; }
@@ -464,7 +554,7 @@ app.whenReady().then(() => {
   // Ctrl+Alt+X also OPENS the app when it is closed: the installer puts the same key on
   // the Start Menu shortcut (build/installer.nsh).
   const HOTKEYS = {
-    'Control+Alt+X': () => { if (win.isMinimized()) win.restore(); win.show(); win.focus(); }, // OPEN only (Windows' shortcut key normally handles this)
+    'Control+Alt+X': () => reveal(), // OPEN only (Windows' shortcut key normally handles this)
     'Control+Alt+B': () => { if (win && !win.isDestroyed()) win.hide(); },                  // hide (keeps running)
     'Control+Alt+L': () => win.webContents.send('remote-cmd', { action: 'toggle_listen' }), // start / stop listening
     'Control+Shift+S': () => win.webContents.send('hotkey-screenshot'),                  // answer what's on screen
